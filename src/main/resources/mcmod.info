@@ -1,0 +1,11 @@
+[
+  {
+    "modid": "ironagebrewing",
+    "name": "Iron Age Brewing",
+    "description": "Brewing and distilling add-on for Iron Age Furniture.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "authorList": ["SkyBlade1978", "FoxNekitsune"],
+    "dependencies": ["ironagefurniture"]
+  }
+]

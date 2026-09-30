@@ -1,0 +1,169 @@
+import org.gradle.jvm.toolchain.JvmVendorSpec
+
+plugins {
+    id 'java'
+    id 'eclipse'
+    id 'maven-publish'
+    id 'net.minecraftforge.renamer' version '1.1.5'
+    id 'net.minecraftforge.gradle' version '7.0.34'
+}
+
+group = project.mod_group
+version = project.mod_version
+base.archivesName = project.mod_archive_name
+
+def suffix = project.mod_version.toString().tokenize('.')
+if (suffix.size() != 4 || suffix[3] != '110021') {
+    throw new GradleException('Iron Age Brewing 1.10 requires a four-part .110021 version')
+}
+if (GradleVersion.current() != GradleVersion.version('9.6.1')
+        || !JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_17)) {
+    throw new GradleException('Use the checked-in Gradle 9.6.1 wrapper on Java 17 or newer')
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(8)
+    toolchain.vendor = JvmVendorSpec.ADOPTIUM
+    withSourcesJar()
+    withJavadocJar()
+}
+tasks.withType(JavaCompile).configureEach {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+    options.encoding = 'UTF-8'
+    options.compilerArgs.addAll(['-proc:none', '-Xmaxerrs', '1000'])
+}
+tasks.withType(Javadoc).configureEach {
+    failOnError = false
+    options.encoding = 'UTF-8'
+    options.addStringOption('Xdoclint:none', '-quiet')
+}
+tasks.withType(Test).configureEach {
+    // Forge's global fluid/registry singletons cannot be reset between classes.
+    forkEvery = 1
+}
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+minecraft {
+    mappings channel: project.mapping_channel, version: project.mapping_version
+    runs {
+        configureEach { workingDir.convention layout.projectDirectory.dir(
+            providers.gradleProperty('testRunDir').orElse('run').get()) }
+        register('client') {
+            if (providers.gradleProperty('joinLocalServer').map { it.toBoolean() }.orElse(false).get()) {
+                args '--server', '127.0.0.1', '--port', '25565'
+            }
+        }
+        register('server') { args '--nogui' }
+    }
+}
+
+// Forge 1.10 discovers a development mod and its assets from one classpath
+// root. FG7 emits classes and resources separately, so merge launch output.
+def forge10DevelopmentOutput = layout.buildDirectory.dir('forge10-development/main')
+def syncForge10DevelopmentResources = tasks.register('syncForge10DevelopmentResources', Sync) {
+    dependsOn tasks.named('classes')
+    from tasks.named('compileJava', JavaCompile).flatMap { it.destinationDirectory }
+    from sourceSets.main.output.resourcesDir
+    into forge10DevelopmentOutput
+}
+tasks.configureEach {
+    if (name == 'runClient' || name == 'runServer') {
+        dependsOn syncForge10DevelopmentResources
+        doFirst {
+            Set<File> splitMainOutputs = [
+                tasks.named('compileJava', JavaCompile).get().destinationDirectory.get().asFile,
+                sourceSets.main.output.resourcesDir
+            ] as Set<File>
+            classpath = files(forge10DevelopmentOutput, classpath.filter {
+                !splitMainOutputs.contains(it)
+            })
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.blamejared.com/' } }
+        filter { includeGroup('mezz.jei') }
+    }
+}
+
+def iafJar = providers.gradleProperty('iafDeobfJar').orElse(
+    '../../.worktrees/iaf110-phase5-surface/build/libs-dev/iron-age-furniture-0.5.0.110021-deobf.jar')
+def powerJar = providers.gradleProperty('powerAdvantageDeobfJar').orElse(
+    '../../../PowerAdvantage/PA110/PowerAdvantage/build/libs-dev/PowerAdvantage-2.4.3.110021-deobf.jar')
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}")
+    compileOnly files(iafJar.map { file(it) })
+    compileOnly files(powerJar.map { file(it) })
+    compileOnly "mezz.jei:jei_1.10.2:${project.jei_version}:api"
+    testImplementation 'junit:junit:4.13.2'
+}
+
+tasks.named('processResources', ProcessResources) {
+    inputs.property('version', project.version)
+    filesMatching('mcmod.info') { expand version: project.version, mcversion: project.minecraft_version }
+}
+tasks.named('jar', Jar) {
+    archiveClassifier = 'deobf'
+    destinationDirectory = layout.buildDirectory.dir('libs-dev')
+    manifest { attributes('Implementation-Title': project.mod_name,
+            'Implementation-Version': project.version,
+            'Maven-Artifact': "${project.group}:${project.mod_archive_name}:${project.version}") }
+}
+renamer.classes(tasks.named('jar', Jar)) {
+    map.from minecraft.dependency.toSrgFile
+    archiveClassifier = null
+    output = layout.buildDirectory.file("libs/${project.mod_archive_name}-${project.version}.jar")
+}
+
+tasks.register('verifyDevelopmentDependencies') {
+    doLast {
+        if (!file(iafJar.get()).isFile()) throw new GradleException('Build IAF deobf JAR or pass -PiafDeobfJar')
+    }
+}
+tasks.named('compileJava').configure { dependsOn tasks.named('verifyDevelopmentDependencies') }
+
+tasks.register('auditArtifacts') {
+    dependsOn tasks.named('renameJar'), tasks.named('sourcesJar'), tasks.named('javadocJar')
+    doLast {
+        def publicDir = layout.buildDirectory.dir('libs').get().asFile
+        Set<String> expected = [
+            "${project.mod_archive_name}-${project.mod_version}.jar",
+            "${project.mod_archive_name}-${project.mod_version}-sources.jar",
+            "${project.mod_archive_name}-${project.mod_version}-javadoc.jar"
+        ] as Set
+        Set<String> actual = (publicDir.listFiles() ?: [] as File[]).findAll { it.isFile() }*.name as Set
+        if (actual != expected) throw new GradleException("Unexpected public artifacts: ${actual}")
+        def runtime = new java.util.zip.ZipFile(new File(publicDir,
+            "${project.mod_archive_name}-${project.mod_version}.jar"))
+        try {
+            Set<String> names = runtime.entries().collect { it.name } as Set
+            if (!names.contains('zone/moddev/mc/ironagebrewing/IronAgeBrewing.class')
+                    || !names.contains('mcmod.info'))
+                throw new GradleException('Brewing entry point or metadata missing')
+            if (names.any { it.startsWith('zone/moddev/mc/ironagefurniture/')
+                    || it.startsWith('cyano/poweradvantage/') || it.startsWith('assets/harvestcraft/') })
+                throw new GradleException('Optional/parent dependency bundled in brewing JAR')
+            runtime.entries().findAll { it.name.endsWith('.class') }.each { entry ->
+                byte[] bytes = runtime.getInputStream(entry).withCloseable { it.readNBytes(8) }
+                int major = ((bytes[6] & 0xFF) << 8) | (bytes[7] & 0xFF)
+                if (major != 52) throw new GradleException("Non-Java-8 class: ${entry.name}")
+            }
+        } finally { runtime.close() }
+        new groovy.json.JsonSlurper().parse(file('src/main/resources/mcmod.info'))
+        fileTree('src/main/resources').matching { include '**/*.json' }.each {
+            new groovy.json.JsonSlurper().parse(it)
+        }
+    }
+}
+tasks.named('check').configure { dependsOn tasks.named('auditArtifacts') }

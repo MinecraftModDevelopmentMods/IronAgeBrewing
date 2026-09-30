@@ -1,0 +1,119 @@
+package zone.moddev.mc.ironagebrewing.client;
+
+import zone.moddev.mc.ironagebrewing.CommonProxy;
+import zone.moddev.mc.ironagebrewing.BlockObjectHolder;
+import zone.moddev.mc.ironagebrewing.IronAgeBrewing;
+import zone.moddev.mc.ironagebrewing.ItemObjectHolder;
+import zone.moddev.mc.ironagebrewing.api.Items.ItemDrinkware;
+import zone.moddev.mc.ironagebrewing.api.Items.ItemFluidBottle;
+import zone.moddev.mc.ironagebrewing.api.tile.TileEntityFoudre;
+import zone.moddev.mc.ironagebrewing.client.render.TileEntityFoudreRenderer;
+import zone.moddev.mc.ironagebrewing.client.resources.GeneratedModelResourcePack;
+import zone.moddev.mc.ironagefurniture.client.render.SurfaceRenderContext;
+import zone.moddev.mc.ironagefurniture.client.render.SurfaceRenderRegistry;
+
+import net.minecraft.block.Block;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.ItemMeshDefinition;
+import net.minecraft.client.renderer.block.model.ModelResourceLocation;
+import net.minecraft.client.renderer.block.model.ItemCameraTransforms;
+import net.minecraft.client.renderer.block.model.ModelBakery;
+import net.minecraft.client.renderer.color.IItemColor;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.client.model.ModelLoader;
+import net.minecraftforge.fml.client.registry.ClientRegistry;
+
+/** Loaded only by Forge's client-sided proxy. */
+public final class ClientProxy extends CommonProxy {
+	@Override public void preInit() {
+		GeneratedModelResourcePack.install();
+		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityFoudre.class, new TileEntityFoudreRenderer());
+		registerBlocks(BlockObjectHolder.foudre_wood_ironage);
+		registerBlocks(BlockObjectHolder.pot_still_wood_ironage);
+		registerBottle();
+		registerDrinkware();
+		SurfaceRenderRegistry.register(ItemObjectHolder.drinkware, ClientProxy::renderDisplayedDrinkware);
+	}
+
+	@Override public void init() {
+		registerColors();
+	}
+
+	private static ModelResourceLocation model(String name) {
+		return new ModelResourceLocation(IronAgeBrewing.MODID + ":" + name, "inventory");
+	}
+
+	private static void registerBlocks(java.util.Map<String, Block> blocks) {
+		for (Block block : blocks.values()) {
+			Item item = Item.getItemFromBlock(block);
+			if (item != null) ModelLoader.setCustomModelResourceLocation(item, 0,
+				model(block.getRegistryName().getResourcePath()));
+		}
+	}
+
+	private static void registerBottle() {
+		final Item item = ItemObjectHolder.fluid_bottle;
+		ModelBakery.registerItemVariants(item, new ResourceLocation(IronAgeBrewing.MODID, "fluid_bottle"),
+			new ResourceLocation(IronAgeBrewing.MODID, "fluid_bottle_filled"));
+		ModelLoader.setCustomMeshDefinition(item, new ItemMeshDefinition() {
+			@Override public ModelResourceLocation getModelLocation(ItemStack stack) {
+				return model(ItemFluidBottle.isFilled(stack) ? "fluid_bottle_filled" : "fluid_bottle");
+			}
+		});
+	}
+
+	private static void registerDrinkware() {
+		final ItemDrinkware item = (ItemDrinkware)ItemObjectHolder.drinkware;
+		ResourceLocation[] variants = new ResourceLocation[ItemDrinkware.getModelNames().size()];
+		for (int i = 0; i < variants.length; i++) {
+			variants[i] = new ResourceLocation(IronAgeBrewing.MODID, ItemDrinkware.getModelNames().get(i));
+		}
+		ModelBakery.registerItemVariants(item, variants);
+		ModelLoader.setCustomMeshDefinition(item, new ItemMeshDefinition() {
+			@Override public ModelResourceLocation getModelLocation(ItemStack stack) {
+				return model(item.getModelName(stack));
+			}
+		});
+	}
+
+	private static void registerColors() {
+		Minecraft.getMinecraft().getItemColors().registerItemColorHandler(new IItemColor() {
+			@Override public int getColorFromItemstack(ItemStack stack, int tintIndex) {
+				return tintIndex == 0 ? ItemFluidBottle.getFluidColor(stack, 0xFFFFFFFF) : 0xFFFFFFFF;
+			}
+		}, ItemObjectHolder.fluid_bottle);
+		final ItemDrinkware item = (ItemDrinkware)ItemObjectHolder.drinkware;
+		Minecraft.getMinecraft().getItemColors().registerItemColorHandler(new IItemColor() {
+			@Override public int getColorFromItemstack(ItemStack stack, int tintIndex) {
+				return tintIndex == 0 ? item.getMaterialTint(stack)
+					: tintIndex == 1 ? item.getFluidTint(stack)
+					: tintIndex == 2 ? item.getGlassFilteredFluidTint(stack) : 0xFFFFFFFF;
+			}
+		}, item);
+	}
+
+	private static void renderDisplayedDrinkware(ItemStack stack, SurfaceRenderContext context) {
+		ItemDrinkware.VesselType type = ItemDrinkware.getVariant(stack).getVessel();
+		float scale;
+		float bottom;
+		switch (type) {
+		case TANKARD: scale = 0.46F; bottom = 2.0F; break;
+		case WINE_GLASS: scale = 0.42F; bottom = 2.0F; break;
+		case SPIRIT_GLASS: scale = 0.36F; bottom = 3.0F; break;
+		case SHOT_GLASS: scale = 0.29F; bottom = 3.0F; break;
+		default: scale = 0.44F; bottom = 2.0F;
+		}
+		GlStateManager.pushMatrix();
+		GlStateManager.translate(context.x + context.itemX,
+			context.y + context.blockSurfaceY + scale / 2.0F - (bottom / 16.0F * scale) + 0.002D,
+			context.z + context.itemZ);
+		GlStateManager.rotate(context.yaw, 0F, 1F, 0F);
+		GlStateManager.scale(scale, scale, scale);
+		Minecraft.getMinecraft().getRenderItem().renderItem(stack,
+			ItemCameraTransforms.TransformType.NONE);
+		GlStateManager.popMatrix();
+	}
+}
