@@ -3,6 +3,7 @@ package zone.moddev.mc.ironagebrewing.api;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 import java.util.zip.ZipFile;
 
 import javax.annotation.Nullable;
@@ -21,6 +22,7 @@ import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.ModContainer;
 
 public final class PowerAdvantageFluidCompat {
+	private static final String BASE_POWER_MODID = "basepower";
 	private static final String POWER_ADVANTAGE_MODID = "poweradvantage";
 	private static final int NO_TRANSFER = 0;
 	private static final int MAX_TRANSFER_PER_PULSE = Fluid.BUCKET_VOLUME;
@@ -33,18 +35,15 @@ public final class PowerAdvantageFluidCompat {
 		throw new IllegalAccessError("This class cannot be instantiated");
 	}
 
-	/** Initializes and logs the optional backend during Forge mod initialization. */
+	/** Initializes and logs the optional backend before any outlet starts ticking. */
 	public static void initialize() {
-		if (Loader.isModLoaded(POWER_ADVANTAGE_MODID)) {
-			getBackend();
-		}
+		getBackend();
 	}
 
 	public static int tryTransferFromOutlet(World world, BlockPos portPos, @Nullable EnumFacing portFace,
 			@Nullable FluidStack availableFluid) {
 		if (world == null || world.isRemote || portPos == null || portFace == null || availableFluid == null
-				|| availableFluid.getFluid() == null || availableFluid.amount <= 0
-				|| !Loader.isModLoaded(POWER_ADVANTAGE_MODID)) {
+				|| availableFluid.getFluid() == null || availableFluid.amount <= 0) {
 			return NO_TRANSFER;
 		}
 
@@ -74,15 +73,30 @@ public final class PowerAdvantageFluidCompat {
 			return backend;
 		}
 
-		ModContainer powerAdvantage = Loader.instance().getIndexedModList().get(POWER_ADVANTAGE_MODID);
-		backend = powerAdvantage == null ? Backend.DISABLED : detectBackend(powerAdvantage.getSource());
+		Map<String, ModContainer> mods = Loader.instance().getIndexedModList();
+		ModContainer modern = mods.get(BASE_POWER_MODID);
+		ModContainer legacy = mods.get(POWER_ADVANTAGE_MODID);
+		ModContainer installed = modern != null ? modern : legacy;
+		backend = selectBackend(modern != null, modern == null ? null : modern.getSource(),
+				legacy != null, legacy == null ? null : legacy.getSource());
 		backendResolved = true;
 
-		String version = powerAdvantage == null || powerAdvantage.getVersion() == null
-				? "unknown" : powerAdvantage.getVersion();
-		FMLLog.info("[%s] Power Advantage %s fluid compatibility backend: %s",
-				IronAgeBrewing.MODID, version, backend.logName);
+		if (modern != null && legacy != null) {
+			FMLLog.warning("[%s] Fluid compatibility disabled: basePower and Power Advantage are both installed",
+					IronAgeBrewing.MODID);
+		} else if (installed != null) {
+			FMLLog.info("[%s] %s %s fluid compatibility backend: %s",
+					IronAgeBrewing.MODID, installed.getModId(), installed.getVersion(), backend.logName);
+		}
 		return backend;
+	}
+
+	static Backend selectBackend(boolean modernLoaded, @Nullable File modernSource,
+			boolean legacyLoaded, @Nullable File legacySource) {
+		if (modernLoaded) {
+			return !legacyLoaded && detectBackend(modernSource) == Backend.API ? Backend.API : Backend.DISABLED;
+		}
+		return legacyLoaded ? detectBackend(legacySource) : Backend.DISABLED;
 	}
 
 	private static synchronized void disableFailedBackend(Backend failedBackend, Throwable failure) {

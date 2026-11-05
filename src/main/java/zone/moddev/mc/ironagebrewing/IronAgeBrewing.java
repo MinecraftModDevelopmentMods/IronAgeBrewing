@@ -84,6 +84,7 @@ public final class IronAgeBrewing {
 	}
 
 	@EventHandler public void postInit(FMLPostInitializationEvent event) {
+		zone.moddev.mc.ironagebrewing.api.PowerAdvantageFluidCompat.initialize();
 		FoudreBrewingRegistry.initRecipes();
 		PotStillDistillingRegistry.initRecipes();
 	}

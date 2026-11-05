@@ -94,17 +94,47 @@ repositories {
         forRepository { maven { url = 'https://maven.blamejared.com/' } }
         filter { includeGroup('mezz.jei') }
     }
+    exclusiveContent {
+        forRepository { maven { url = 'https://cursemaven.com/' } }
+        filter { includeGroup('curse.maven') }
+    }
 }
 
 def iafJar = providers.gradleProperty('iafDeobfJar').orElse(
-    '../../.worktrees/iaf110-phase5-surface/build/libs-dev/iron-age-furniture-0.5.0.110021-deobf.jar')
-def powerJar = providers.gradleProperty('powerAdvantageDeobfJar').orElse(
-    '../../../PowerAdvantage/PA110/PowerAdvantage/build/libs-dev/PowerAdvantage-2.4.3.110021-deobf.jar')
+    "../../IAF110/IronAgeFurniture/build/libs-dev/iron-age-furniture-${ironagefurniture_version}-deobf.jar")
+def basePowerOverride = providers.gradleProperty('basePowerJar')
+def basePowerFixture = configurations.create('basePowerFixture') {
+    canBeResolved = true
+    canBeConsumed = false
+    transitive = false
+}
+def basePowerJar = providers.provider {
+    basePowerOverride.isPresent() ? file(basePowerOverride.get()) : basePowerFixture.singleFile
+}
+def verifyBasePower = tasks.register('verifyBasePowerFixture') {
+    inputs.file basePowerJar
+    doLast {
+        def hash = java.security.MessageDigest.getInstance('SHA-256')
+            .digest(basePowerJar.get().bytes).encodeHex().toString()
+        if (!hash.equalsIgnoreCase(project.basepower_sha256.toString())) {
+            throw new GradleException("Unexpected basePower checksum: ${basePowerJar.get()}")
+        }
+    }
+}
+def mappedBasePower = renamer.classes('mapBasePowerApi') {
+    dependsOn verifyBasePower
+    input.set(layout.file(basePowerJar))
+    map.from minecraft.dependency.toSrgFile
+    libraries.setFrom(configurations.runtimeClasspath)
+    reverse = true
+    output.set(layout.buildDirectory.file('phase5-api/basepower-deobf.jar'))
+}
 
 dependencies {
     implementation minecraft.dependency("net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}")
     compileOnly files(iafJar.map { file(it) })
-    compileOnly files(powerJar.map { file(it) })
+    add('basePowerFixture', "curse.maven:basepower-${basepower_project_id}:${basepower_file_id}")
+    compileOnly files(mappedBasePower.flatMap { it.output }).builtBy(mappedBasePower)
     compileOnly "mezz.jei:jei_1.10.2:${project.jei_version}:api"
     testImplementation 'junit:junit:4.13.2'
 }
@@ -152,6 +182,7 @@ tasks.register('auditArtifacts') {
                     || !names.contains('mcmod.info'))
                 throw new GradleException('Brewing entry point or metadata missing')
             if (names.any { it.startsWith('zone/moddev/mc/ironagefurniture/')
+                    || it.startsWith('zone/moddev/mc/basepower/')
                     || it.startsWith('cyano/poweradvantage/') || it.startsWith('assets/harvestcraft/') })
                 throw new GradleException('Optional/parent dependency bundled in brewing JAR')
             runtime.entries().findAll { it.name.endsWith('.class') }.each { entry ->

@@ -64,6 +64,23 @@ public class PowerAdvantageFluidCompatTest {
 			PowerAdvantageFluidCompat.detectBackend(malformed));
 	}
 
+	@Test public void choosesTheInstalledFamilyAndNeverMixesTheirClasses() throws Exception {
+		File modern = temporaryFolder.newFolder("basepower");
+		writeClass(modern, API);
+		File legacy = temporaryFolder.newFolder("poweradvantage");
+		for (String entry : LEGACY) writeClass(legacy, entry);
+		assertEquals(PowerAdvantageFluidCompat.Backend.API,
+			PowerAdvantageFluidCompat.selectBackend(true, modern, false, null));
+		assertEquals(PowerAdvantageFluidCompat.Backend.LEGACY,
+			PowerAdvantageFluidCompat.selectBackend(false, null, true, legacy));
+		assertEquals(PowerAdvantageFluidCompat.Backend.DISABLED,
+			PowerAdvantageFluidCompat.selectBackend(true, modern, true, legacy));
+		assertEquals(PowerAdvantageFluidCompat.Backend.DISABLED,
+			PowerAdvantageFluidCompat.selectBackend(true, legacy, false, null));
+		assertEquals(PowerAdvantageFluidCompat.Backend.DISABLED,
+			PowerAdvantageFluidCompat.selectBackend(false, null, false, null));
+	}
+
 	private PowerAdvantageFluidCompat.Backend detectJar(String... entries) throws Exception {
 		File jar = temporaryFolder.newFile("surface-" + System.nanoTime() + ".jar");
 		try (JarOutputStream output = new JarOutputStream(new FileOutputStream(jar))) {

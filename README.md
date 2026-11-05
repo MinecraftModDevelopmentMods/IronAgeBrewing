@@ -6,11 +6,14 @@ unreleased Iron Age Furniture 1.0 donor. It requires the Iron Age Furniture
 release or CurseForge project exists yet.
 
 Build with Java 17 and the checked-in Gradle wrapper. Forge classes target
-Java 8. The development classpath expects sibling IAF 0.5 and Power
-Advantage deobfuscated JARs; override their locations with
-`-PiafDeobfJar=<path>` and `-PpowerAdvantageDeobfJar=<path>`. They are
-compile-only and never shipped inside Brewing. JEI and Power Advantage are
-optional at runtime; IAF is required.
+Java 8. The build defaults to the active sibling IAF110 development JAR
+(`-PiafDeobfJar=<path>` overrides it). It verifies and maps the published
+basePower 1.10.2 JAR (CurseForge project 1780140, file 9408450) for its
+compile-only fluid API. Use `-PbasePowerJar=<path>` to supply those same
+verified bytes locally. The API and its mod are not bundled. JEI and
+Advantage are optional at runtime; IAF is required. Brewing accepts the
+typed API from `basepower` or the original `poweradvantage` integration,
+including its legacy fallback. Use separate run directories for them.
 
 The public runtime, sources and Javadoc artifacts are produced by
 `gradlew check build javadoc auditArtifacts`. A disposable local-server
