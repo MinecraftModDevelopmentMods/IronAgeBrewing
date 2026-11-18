@@ -65,6 +65,18 @@ public final class IronAgeBrewing {
 	}
 
 	@EventHandler public void preInit(FMLPreInitializationEvent event) {
+		zone.moddev.mc.ironagefurniture.api.FluidVesselInteractions.register(new zone.moddev.mc.ironagefurniture.api.FluidVesselInteractions.Handler() {
+			@Override public boolean accepts(net.minecraft.item.ItemStack stack) {
+				return zone.moddev.mc.ironagebrewing.api.Items.DrinkContainerHelper.isTankInteractionItem(stack);
+			}
+			@Override public boolean interact(zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel vessel,
+					net.minecraft.entity.player.EntityPlayer player, net.minecraft.util.EnumHand hand, net.minecraft.item.ItemStack stack) {
+				boolean handled = zone.moddev.mc.ironagebrewing.api.Items.DrinkContainerHelper.tryUseWithTank(stack,
+					vessel.getFluidHandler(), player, hand, null);
+				if (handled) vessel.markForFluidUpdate();
+				return handled;
+			}
+		});
 		registerFluidAgingPolicies();
 		registerItems();
 		registerBlocks();

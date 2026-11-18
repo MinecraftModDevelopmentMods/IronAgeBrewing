@@ -20,6 +20,10 @@ The public runtime, sources and Javadoc artifacts are produced by
 client can use `-PjoinLocalServer=true`; no server URL is used by default.
 
 The foudre, pot still, drinkware, fluids, recipes and JEI views live here.
+Ordinary upright/side barrels and bottle racks live in IAF. Brewing registers
+its existing container-conversion logic through IAF's vessel interaction API,
+so glass bottles and drinkware can use those barrels without a core dependency
+on Brewing. Bottle serving sizes remain owned by this addon.
 Unreleased 1.0 IAF block/item IDs are remapped to `ironagebrewing` when
 loading a test save. The old fluid names and exact vessel NBT are retained;
 IAF 0.5 preserves their Forge default-fluid ownership during pre-init.

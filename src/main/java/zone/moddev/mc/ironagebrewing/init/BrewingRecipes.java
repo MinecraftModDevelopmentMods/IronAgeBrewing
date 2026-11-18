@@ -28,7 +28,7 @@ public final class BrewingRecipes {
 			Block foudre = BlockObjectHolder.foudre_wood_ironage.get(suffix);
 			Block still = BlockObjectHolder.pot_still_wood_ironage.get(suffix);
 			if (foudre == null || still == null) return;
-			// Ordinary barrel furniture is intentionally not registered until Phase 5 storage work.
+			// Keep this prototype's direct-plank foudre recipe; ordinary barrel furniture belongs to IAF.
 			GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(foudre),
 				"ppp", "psp", "ppp", 'p', planks, 's', Items.SIGN));
 			GameRegistry.addRecipe(new PotStillRecipe(foudre, still));
