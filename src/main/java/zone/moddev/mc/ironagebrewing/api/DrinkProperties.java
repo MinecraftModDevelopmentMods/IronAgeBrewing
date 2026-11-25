@@ -70,6 +70,9 @@ public final class DrinkProperties {
 			return 0.0D;
 		}
 
+		DrinkDefinition drink = BrewingContributionRegistry.findDrink(fluid.getFluid());
+		if (drink != null) return drink.strength;
+
 		FluidStack infusionBase = FoudreBrewingRegistry.getInfusionBase(fluid);
 		if (infusionBase != null) {
 			String name = getName(fluid);
@@ -116,6 +119,9 @@ public final class DrinkProperties {
 		if (fluid == null || fluid.getFluid() == null || amount <= 0) {
 			return 0;
 		}
+		DrinkDefinition drink = BrewingContributionRegistry.findDrink(fluid.getFluid());
+		if (drink != null) return (int)Math.min(Integer.MAX_VALUE, (long)drink.nourishmentPerServing * amount / 250);
+
 		String name = getName(fluid);
 		int perBottle = 0;
 		if (containsAny(name, "eggnog", "cream_liqueur")) {

@@ -15,10 +15,10 @@ import zone.moddev.mc.ironagebrewing.api.tile.TileEntityPotStill;
 import zone.moddev.mc.ironagebrewing.api.tile.TileEntityPotStillPort;
 import zone.moddev.mc.ironagebrewing.init.WoodVariantHelper;
 import zone.moddev.mc.ironagebrewing.init.BrewingRecipes;
-import zone.moddev.mc.ironagefurniture.api.FluidAgingRegistry;
+import zone.moddev.mc.skysfurniturecore.api.vessel.FluidAgingRegistry;
 import zone.moddev.mc.ironagefurniture.api.LegacyFluidRegistration;
-import zone.moddev.mc.ironagefurniture.api.surface.SurfaceContentRegistry;
-import zone.moddev.mc.ironagefurniture.api.surface.SurfaceSetting.Category;
+import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceContentRegistry;
+import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSetting.Category;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
@@ -129,10 +129,7 @@ public final class IronAgeBrewing {
 				return FoudreBrewingRegistry.canAgeFurther(stack);
 			}
 		};
-		for (Fluid fluid : FoudreBrewingRegistry.getRegisteredFluids()) {
-			if (FoudreBrewingRegistry.isAgeable(new FluidStack(fluid, 1)))
-				FluidAgingRegistry.register(fluid, policy);
-		}
+		FluidAgingRegistry.registerProvider(stack -> FoudreBrewingRegistry.isAgeable(stack) ? policy : null);
 	}
 
 	private static void registerItem(Item item, String name) {

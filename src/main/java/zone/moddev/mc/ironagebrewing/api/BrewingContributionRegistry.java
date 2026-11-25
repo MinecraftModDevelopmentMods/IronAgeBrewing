@@ -7,6 +7,7 @@ import java.util.Map;
 
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fluids.Fluid;
 
 /** Addons register inputs during init; IAB resolves them before post-init catalogue finalisation. */
@@ -42,8 +43,32 @@ public final class BrewingContributionRegistry {
 	private static final Map<String, List<Input>> INGREDIENTS = new LinkedHashMap<String, List<Input>>();
 	private static final List<Recipe> RECIPES = new ArrayList<Recipe>();
 	private static final Map<Item, ItemStack> CONTAINER_REMAINDERS = new LinkedHashMap<Item, ItemStack>();
+	private static final Map<ResourceLocation, DrinkDefinition> DRINKS = new LinkedHashMap<>();
 	private static boolean frozen;
 	private BrewingContributionRegistry() { }
+
+	public static synchronized void registerDrink(DrinkDefinition drink) {
+		if (frozen || drink == null || DRINKS.containsKey(drink.id)
+				|| DRINKS.values().stream().anyMatch(existing -> existing.fluid == drink.fluid)) {
+			throw new IllegalStateException("Invalid, duplicate or late drink registration");
+		}
+		DRINKS.put(drink.id, drink);
+	}
+
+	static synchronized DrinkDefinition findDrink(Fluid fluid) {
+		for (DrinkDefinition drink : DRINKS.values()) {
+			if (drink.fluid == fluid) return drink;
+		}
+		return null;
+	}
+
+	static synchronized void appendAgeProfiles() {
+		for (DrinkDefinition drink : DRINKS.values()) {
+			if (drink.thresholds.length > 0) {
+				FoudreBrewingRegistry.addContributedAgeProfile(drink.fluid, drink.stageNames.clone(), drink.thresholds.clone());
+			}
+		}
+	}
 
 	public static synchronized void registerIngredient(String group, String registryName, int metadata) {
 		if (frozen || group == null || group.isEmpty()) throw new IllegalStateException("Brewing catalogue frozen");

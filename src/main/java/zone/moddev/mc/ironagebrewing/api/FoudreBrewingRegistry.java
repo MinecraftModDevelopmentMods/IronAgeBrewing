@@ -1260,6 +1260,14 @@ public final class FoudreBrewingRegistry {
 			PotStillDistillingRegistry.maloberryBrandy, PotStillDistillingRegistry.blightberryBrandy,
 			PotStillDistillingRegistry.duskberryBrandy, PotStillDistillingRegistry.skyberryBrandy,
 			PotStillDistillingRegistry.stingberryBrandy);
+		BrewingContributionRegistry.appendAgeProfiles();
+	}
+
+	static void addContributedAgeProfile(Fluid fluid, String[] names, int[] thresholds) {
+		if (AGE_PROFILES.containsKey(fluid)) {
+			throw new IllegalStateException("An ageing profile already exists for " + fluid.getName());
+		}
+		AGE_PROFILES.put(fluid, new AgeProfile(names, thresholds));
 	}
 
 	private static void addAgeProfile(AgeProfile profile, Fluid... fluids) {

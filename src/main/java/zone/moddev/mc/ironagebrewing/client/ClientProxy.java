@@ -9,8 +9,8 @@ import zone.moddev.mc.ironagebrewing.api.Items.ItemFluidBottle;
 import zone.moddev.mc.ironagebrewing.api.tile.TileEntityFoudre;
 import zone.moddev.mc.ironagebrewing.client.render.TileEntityFoudreRenderer;
 import zone.moddev.mc.ironagebrewing.client.resources.GeneratedModelResourcePack;
-import zone.moddev.mc.ironagefurniture.client.render.SurfaceRenderContext;
-import zone.moddev.mc.ironagefurniture.client.render.SurfaceRenderRegistry;
+import zone.moddev.mc.skysfurniturecore.client.render.SurfaceRenderContext;
+import zone.moddev.mc.skysfurniturecore.client.render.SurfaceRenderRegistry;
 
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;

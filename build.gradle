@@ -102,6 +102,8 @@ repositories {
 
 def iafJar = providers.gradleProperty('iafDeobfJar').orElse(
     "../../IAF110/IronAgeFurniture/build/libs-dev/iron-age-furniture-${ironagefurniture_version}-deobf.jar")
+def coreJar = providers.gradleProperty('furnitureCoreDeobfJar').orElse(
+    "../../SkysFurnitureCore110/SkysFurnitureCore/build/libs-dev/skys-furniture-core-${furniture_core_version}-deobf.jar")
 def basePowerOverride = providers.gradleProperty('basePowerJar')
 def basePowerFixture = configurations.create('basePowerFixture') {
     canBeResolved = true
@@ -133,6 +135,8 @@ def mappedBasePower = renamer.classes('mapBasePowerApi') {
 dependencies {
     implementation minecraft.dependency("net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}")
     compileOnly files(iafJar.map { file(it) })
+    compileOnly files(coreJar.map { file(it) })
+    testRuntimeOnly files(iafJar.map { file(it) }, coreJar.map { file(it) })
     add('basePowerFixture', "curse.maven:basepower-${basepower_project_id}:${basepower_file_id}")
     compileOnly files(mappedBasePower.flatMap { it.output }).builtBy(mappedBasePower)
     compileOnly "mezz.jei:jei_1.10.2:${project.jei_version}:api"
@@ -152,6 +156,7 @@ tasks.named('jar', Jar) {
 }
 renamer.classes(tasks.named('jar', Jar)) {
     map.from minecraft.dependency.toSrgFile
+    libraries.from files(iafJar, coreJar)
     archiveClassifier = null
     output = layout.buildDirectory.file("libs/${project.mod_archive_name}-${project.version}.jar")
 }
@@ -159,6 +164,7 @@ renamer.classes(tasks.named('jar', Jar)) {
 tasks.register('verifyDevelopmentDependencies') {
     doLast {
         if (!file(iafJar.get()).isFile()) throw new GradleException('Build IAF deobf JAR or pass -PiafDeobfJar')
+        if (!file(coreJar.get()).isFile()) throw new GradleException('Build Furniture Core or pass -PfurnitureCoreDeobfJar')
     }
 }
 tasks.named('compileJava').configure { dependsOn tasks.named('verifyDevelopmentDependencies') }
