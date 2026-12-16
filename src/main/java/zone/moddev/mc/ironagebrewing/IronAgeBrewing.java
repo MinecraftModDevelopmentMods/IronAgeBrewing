@@ -1,24 +1,26 @@
 package zone.moddev.mc.ironagebrewing;
 
 import zone.moddev.mc.ironagebrewing.api.BarrelFluidCompat;
+import zone.moddev.mc.ironagebrewing.api.DrinkDisplayHelper;
 import zone.moddev.mc.ironagebrewing.api.Blocks.Foudre;
 import zone.moddev.mc.ironagebrewing.api.Blocks.PotStill;
 import zone.moddev.mc.ironagebrewing.api.FoudreBrewingRegistry;
-import zone.moddev.mc.ironagebrewing.api.PotStillDistillingRegistry;
 import zone.moddev.mc.ironagebrewing.api.Items.ItemBlockPotStill;
 import zone.moddev.mc.ironagebrewing.api.Items.ItemDrinkware;
 import zone.moddev.mc.ironagebrewing.api.Items.ItemFluidBottle;
+import zone.moddev.mc.ironagebrewing.api.PotStillDistillingRegistry;
+import zone.moddev.mc.ironagebrewing.api.PowerAdvantageFluidCompat;
 import zone.moddev.mc.ironagebrewing.api.network.IronAgeBrewingNetwork;
-import zone.moddev.mc.ironagebrewing.api.tile.TileEntityFoudre;
-import zone.moddev.mc.ironagebrewing.api.tile.TileEntityFoudrePort;
-import zone.moddev.mc.ironagebrewing.api.tile.TileEntityPotStill;
-import zone.moddev.mc.ironagebrewing.api.tile.TileEntityPotStillPort;
-import zone.moddev.mc.ironagebrewing.init.WoodVariantHelper;
+import zone.moddev.mc.ironagebrewing.api.surface.DrinkwareSurface;
 import zone.moddev.mc.ironagebrewing.init.BrewingRecipes;
-import zone.moddev.mc.skysfurniturecore.api.vessel.FluidAgingRegistry;
+import zone.moddev.mc.ironagebrewing.init.WoodVariantHelper;
 import zone.moddev.mc.ironagefurniture.api.LegacyFluidRegistration;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageBarrelTile;
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceContentRegistry;
+import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceInteractionRegistry;
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceSetting.Category;
+import zone.moddev.mc.skysfurniturecore.api.vessel.FluidAgingRegistry;
+import zone.moddev.mc.skysfurniturecore.api.vessel.FluidVesselInteractions;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
@@ -26,7 +28,6 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
-import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.Mod.EventHandler;
@@ -40,8 +41,10 @@ import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 
 @Mod(modid = IronAgeBrewing.MODID, name = "Iron Age Brewing", version = IronAgeBrewing.VERSION,
+	guiFactory = "zone.moddev.mc.ironagebrewing.client.config.BrewingGuiFactory",
 	dependencies = "required-after:ironagefurniture@[0.5.0.110021,0.6)", acceptedMinecraftVersions = "[1.10.2]")
 public final class IronAgeBrewing {
+
 	public static final String MODID = "ironagebrewing";
 	public static final String VERSION = "0.1.0.110021";
 	public static final int GUI_FOUDRE = 0;
@@ -65,11 +68,13 @@ public final class IronAgeBrewing {
 	}
 
 	@EventHandler public void preInit(FMLPreInitializationEvent event) {
-		zone.moddev.mc.ironagefurniture.api.FluidVesselInteractions.register(new zone.moddev.mc.ironagefurniture.api.FluidVesselInteractions.Handler() {
+		IronAgeBrewingConfiguration.load(event.getSuggestedConfigurationFile());
+
+		FluidVesselInteractions.register(new FluidVesselInteractions.Handler() {
 			@Override public boolean accepts(net.minecraft.item.ItemStack stack) {
 				return zone.moddev.mc.ironagebrewing.api.Items.DrinkContainerHelper.isTankInteractionItem(stack);
 			}
-			@Override public boolean interact(zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel vessel,
+			@Override public boolean interact(StorageBarrelTile vessel,
 					net.minecraft.entity.player.EntityPlayer player, net.minecraft.util.EnumHand hand, net.minecraft.item.ItemStack stack) {
 				boolean handled = zone.moddev.mc.ironagebrewing.api.Items.DrinkContainerHelper.tryUseWithTank(stack,
 					vessel.getFluidHandler(), player, hand, null);
@@ -90,13 +95,14 @@ public final class IronAgeBrewing {
 		BrewingRecipes.register();
 		SurfaceContentRegistry.register(ItemObjectHolder.drinkware,
 			stack -> new SurfaceContentRegistry.Descriptor(Category.DRINKWARE, 0.26D, 0.5D));
+		SurfaceInteractionRegistry.register(ItemObjectHolder.drinkware, new DrinkwareSurface());
 		SurfaceContentRegistry.register(ItemObjectHolder.fluid_bottle,
 			stack -> new SurfaceContentRegistry.Descriptor(Category.BOTTLE, 0.20D, 0.60D));
 		proxy.init();
 	}
 
 	@EventHandler public void postInit(FMLPostInitializationEvent event) {
-		zone.moddev.mc.ironagebrewing.api.PowerAdvantageFluidCompat.initialize();
+		PowerAdvantageFluidCompat.initialize();
 		FoudreBrewingRegistry.initRecipes();
 		PotStillDistillingRegistry.initRecipes();
 	}
@@ -114,6 +120,7 @@ public final class IronAgeBrewing {
 
 	private static void registerFluidAgingPolicies() {
 		FluidAgingRegistry.Policy policy = new FluidAgingRegistry.Policy() {
+			@Override public String displayName(FluidStack stack) { return DrinkDisplayHelper.getDisplayName(stack); }
 			@Override public boolean age(FluidStack stack, int ticks) {
 				return FoudreBrewingRegistry.ageFluid(stack, ticks);
 			}

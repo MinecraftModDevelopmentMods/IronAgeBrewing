@@ -5,16 +5,16 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-import zone.moddev.mc.ironagebrewing.api.container.ContainerFoudre;
 import zone.moddev.mc.ironagebrewing.api.DrinkDisplayHelper;
 import zone.moddev.mc.ironagebrewing.api.Enumerations.FluidPortMode;
+import zone.moddev.mc.ironagebrewing.api.container.ContainerFoudre;
 import zone.moddev.mc.ironagebrewing.api.network.FoudreBarrelTransferMessage;
 import zone.moddev.mc.ironagebrewing.api.network.FoudreFlushMessage;
 import zone.moddev.mc.ironagebrewing.api.network.FoudrePortModeMessage;
 import zone.moddev.mc.ironagebrewing.api.network.FoudreSealMessage;
 import zone.moddev.mc.ironagebrewing.api.network.IronAgeBrewingNetwork;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel;
 import zone.moddev.mc.ironagebrewing.api.tile.TileEntityFoudre;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageBarrelTile;
 
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;
@@ -29,6 +29,7 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fml.common.Loader;
 
 public class GuiFoudre extends GuiContainer {
+
 	public static final int RECIPE_CLICK_X = 124;
 	public static final int RECIPE_CLICK_Y = 36;
 	public static final int RECIPE_CLICK_WIDTH = 32;
@@ -426,7 +427,7 @@ public class GuiFoudre extends GuiContainer {
 	}
 
 	private void drawAdjacentBarrelGauge() {
-		TileEntityBarrel barrel = this.foudre.getAdjacentTransferBarrel();
+		StorageBarrelTile barrel = this.foudre.getAdjacentTransferBarrel();
 		FluidStack fluid = barrel == null ? null : barrel.getFluid();
 		int fillWidth = AdjacentBarrelPanel.getGaugeFillWidth(barrel);
 

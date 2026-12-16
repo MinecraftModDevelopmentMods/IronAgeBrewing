@@ -15,11 +15,30 @@ Advantage are optional at runtime; IAF is required. Brewing accepts the
 typed API from `basepower` or the original `poweradvantage` integration,
 including its legacy fallback. Use separate run directories for them.
 
+For a direct transfer, place the vessels first. Connect the lower rear outlet
+of the source to the upper rear inlet of the receiver with ordinary fluid
+pipes. Set the receiver's **Valve** to **Flood** and the source's to **Drain**.
+Choose **Lock** to stop. A sealed foudre or an active still locks its valves.
+The **Fill** and **Drain** buttons in the barrel panel only move fluid to or
+from an adjacent barrel.
+
+Direct pipe transfers between Brewing vessels preserve the drink's age and
+distillation count. An intermediate tank can discard this information if it
+stores only the fluid type and amount.
+
 The public runtime, sources and Javadoc artifacts are produced by
 `gradlew check build javadoc auditArtifacts`. A disposable local-server
 client can use `-PjoinLocalServer=true`; no server URL is used by default.
 
 The foudre, pot still, drinkware, fluids, recipes and JEI views live here.
+
+Settings are available under **Mods > Iron Age Brewing > Config** and saved in
+`config/ironagebrewing.cfg`. Restart Minecraft after changing them. Under
+**Brewing and drink values**, **Processing time (tenths)** defaults to `10`;
+`1` makes brewing, ageing and distilling ten times faster. New ale batches then
+take about two minutes. An existing batch retains its saved timer; opening and
+resealing a foudre starts its brewing progress again with the new setting.
+
 Ordinary upright/side barrels and bottle racks live in IAF. Brewing registers
 its existing container-conversion logic through IAF's vessel interaction API,
 so glass bottles and drinkware can use those barrels without a core dependency

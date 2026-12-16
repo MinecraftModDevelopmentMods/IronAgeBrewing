@@ -1,9 +1,6 @@
 package zone.moddev.mc.ironagebrewing.api.tile;
 
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel;
-
 import java.util.List;
-
 import javax.annotation.Nullable;
 
 import zone.moddev.mc.ironagebrewing.api.AdjacentBarrelTransfer;
@@ -12,6 +9,7 @@ import zone.moddev.mc.ironagebrewing.api.Enumerations.FluidPortMode;
 import zone.moddev.mc.ironagebrewing.api.Enumerations.FoudrePart;
 import zone.moddev.mc.ironagebrewing.api.PotStillDistillingRegistry;
 import zone.moddev.mc.ironagebrewing.api.PotStillDistillingRegistry.DistillationResult;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageBarrelTile;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -367,7 +365,7 @@ public class TileEntityPotStill extends TileEntity implements IInventory, ITicka
 	}
 
 	@Nullable
-	public TileEntityBarrel getAdjacentTransferBarrel() {
+	public StorageBarrelTile getAdjacentTransferBarrel() {
 		if (this.world == null || this.pos == null) {
 			return null;
 		}

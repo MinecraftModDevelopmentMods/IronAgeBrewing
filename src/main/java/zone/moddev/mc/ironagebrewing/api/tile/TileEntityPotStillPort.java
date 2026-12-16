@@ -53,8 +53,12 @@ public class TileEntityPotStillPort extends TileEntity implements net.minecraftf
 	@Override
 	public int fill(EnumFacing from, FluidStack resource, boolean doFill) {
 		TileEntityPotStill potStill = this.getController();
-		return potStill != null && this.isInletPort() && this.matchesPortFace(from)
-			? potStill.fillFromInletPort(resource, doFill) : 0;
+		if (potStill == null || !this.isInletPort() || !this.matchesPortFace(from)) {
+			return 0;
+		}
+
+		FluidStack incoming = PowerAdvantageFluidCompat.restoreInletTags(this.world, this.pos, from, resource);
+		return potStill.fillFromInletPort(incoming, doFill);
 	}
 
 	@Override

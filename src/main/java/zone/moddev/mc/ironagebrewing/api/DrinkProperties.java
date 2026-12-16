@@ -2,15 +2,14 @@ package zone.moddev.mc.ironagebrewing.api;
 
 import java.text.DecimalFormat;
 import java.util.List;
-
 import javax.annotation.Nullable;
 
 import zone.moddev.mc.ironagebrewing.IronAgeBrewingConfiguration;
-import zone.moddev.mc.ironagebrewing.api.drink.DrinkEffectHandler;
 import zone.moddev.mc.ironagebrewing.api.Items.DrinkContainerHelper;
 import zone.moddev.mc.ironagebrewing.api.Items.ItemDrinkware;
 import zone.moddev.mc.ironagebrewing.api.Items.ItemFluidBottle;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel;
+import zone.moddev.mc.ironagebrewing.api.drink.DrinkEffectHandler;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageBarrelTile;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
@@ -21,6 +20,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 /** Shared Strength, nourishment, and appraisal rules for every serving vessel. */
 public final class DrinkProperties {
+
 	public static final String VALUE_PER_BUCKET_TAG = "ProductionValuePerBucket";
 	private static final int VALUE_SCALE = 1000;
 	private static final int BUCKET_VOLUME = 1000;
@@ -198,7 +198,7 @@ public final class DrinkProperties {
 	public static FluidStack getContainedFluid(ItemStack stack) {
 		if (stack == null || stack.stackSize <= 0) return null;
 		FluidStack fluid = DrinkContainerHelper.getFluid(stack);
-		return fluid != null ? fluid : TileEntityBarrel.getFluidFromItemStack(stack);
+		return fluid != null ? fluid : StorageBarrelTile.getFluidFromItemStack(stack);
 	}
 
 	public static boolean isAppraisable(ItemStack stack) {

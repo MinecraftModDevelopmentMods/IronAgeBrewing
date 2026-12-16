@@ -53,8 +53,12 @@ public class TileEntityFoudrePort extends TileEntity implements net.minecraftfor
 	@Override
 	public int fill(EnumFacing from, FluidStack resource, boolean doFill) {
 		TileEntityFoudre foudre = this.getController();
-		return foudre != null && this.isInletPort() && this.matchesPortFace(from) ? foudre.fillFromInletPort(resource,
-			doFill) : 0;
+		if (foudre == null || !this.isInletPort() || !this.matchesPortFace(from)) {
+			return 0;
+		}
+
+		FluidStack incoming = PowerAdvantageFluidCompat.restoreInletTags(this.world, this.pos, from, resource);
+		return foudre.fillFromInletPort(incoming, doFill);
 	}
 
 	@Override

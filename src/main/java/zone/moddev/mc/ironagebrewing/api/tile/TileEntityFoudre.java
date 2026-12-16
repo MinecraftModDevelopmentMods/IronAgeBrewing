@@ -1,9 +1,6 @@
 package zone.moddev.mc.ironagebrewing.api.tile;
 
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel;
-
 import java.util.List;
-
 import javax.annotation.Nullable;
 
 import zone.moddev.mc.ironagebrewing.api.AdjacentBarrelTransfer;
@@ -12,6 +9,7 @@ import zone.moddev.mc.ironagebrewing.api.Enumerations.FluidPortMode;
 import zone.moddev.mc.ironagebrewing.api.Enumerations.FoudrePart;
 import zone.moddev.mc.ironagebrewing.api.FoudreBrewingRegistry;
 import zone.moddev.mc.ironagebrewing.api.FoudreBrewingRegistry.FoudreBrewingRecipe;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageBarrelTile;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
@@ -37,7 +35,8 @@ import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.wrapper.InvWrapper;
 
-public class TileEntityFoudre extends TileEntityBarrel implements IInventory, ITickable {
+public class TileEntityFoudre extends StorageBarrelTile implements IInventory, ITickable {
+
 	public static final int CAPACITY = 128 * Fluid.BUCKET_VOLUME;
 	public static final int INGREDIENT_SLOTS = 4;
 	public static final int FIELD_BREW_TIME = 0;
@@ -275,7 +274,7 @@ public class TileEntityFoudre extends TileEntityBarrel implements IInventory, IT
 	}
 
 	@Nullable
-	public TileEntityBarrel getAdjacentTransferBarrel() {
+	public StorageBarrelTile getAdjacentTransferBarrel() {
 		if (this.world == null || this.pos == null) {
 			return null;
 		}

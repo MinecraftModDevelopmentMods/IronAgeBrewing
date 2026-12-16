@@ -12,8 +12,8 @@ import zone.moddev.mc.ironagebrewing.api.network.PotStillBarrelTransferMessage;
 import zone.moddev.mc.ironagebrewing.api.network.PotStillFlushMessage;
 import zone.moddev.mc.ironagebrewing.api.network.PotStillPortModeMessage;
 import zone.moddev.mc.ironagebrewing.api.network.PotStillStartMessage;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel;
 import zone.moddev.mc.ironagebrewing.api.tile.TileEntityPotStill;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageBarrelTile;
 
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;
@@ -27,6 +27,7 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fluids.FluidStack;
 
 public class GuiPotStill extends GuiContainer {
+
 	private static final int GUI_WIDTH = 176;
 	private static final int GUI_HEIGHT = 238;
 	private static final int PLAYER_SLOT_X = 8;
@@ -354,7 +355,7 @@ public class GuiPotStill extends GuiContainer {
 	}
 
 	private void drawAdjacentBarrelGauge() {
-		TileEntityBarrel barrel = this.potStill.getAdjacentTransferBarrel();
+		StorageBarrelTile barrel = this.potStill.getAdjacentTransferBarrel();
 		FluidStack fluid = barrel == null ? null : barrel.getFluid();
 		int fillWidth = AdjacentBarrelPanel.getGaugeFillWidth(barrel);
 

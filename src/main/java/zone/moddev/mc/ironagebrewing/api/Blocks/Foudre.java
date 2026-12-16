@@ -1,7 +1,5 @@
 package zone.moddev.mc.ironagebrewing.api.Blocks;
 
-import zone.moddev.mc.ironagefurniture.api.Blocks.Barrel;
-
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -12,9 +10,11 @@ import zone.moddev.mc.ironagebrewing.IronAgeBrewing;
 import zone.moddev.mc.ironagebrewing.api.BarrelFluidCompat;
 import zone.moddev.mc.ironagebrewing.api.Enumerations.FoudrePart;
 import zone.moddev.mc.ironagebrewing.api.Items.DrinkContainerHelper;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel;
 import zone.moddev.mc.ironagebrewing.api.tile.TileEntityFoudre;
 import zone.moddev.mc.ironagebrewing.api.tile.TileEntityFoudrePort;
+import zone.moddev.mc.skysfurniturecore.api.block.FurnitureBarrelBlock;
+import zone.moddev.mc.skysfurniturecore.api.vessel.VesselDefinition;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageBarrelTile;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockHorizontal;
@@ -41,7 +41,10 @@ import net.minecraft.world.World;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 
-public class Foudre extends Barrel {
+public class Foudre extends FurnitureBarrelBlock {
+	public static final VesselDefinition VESSEL = VesselDefinition.builder()
+		.fluidCapacityMb(TileEntityFoudre.CAPACITY).titleKey("container.ironagebrewing.foudre").build();
+
 	public static final PropertyDirection FACING = BlockHorizontal.FACING;
 	public static final PropertyEnum<FoudrePart> PART = PropertyEnum.<FoudrePart>create("part", FoudrePart.class);
 
@@ -56,7 +59,7 @@ public class Foudre extends Barrel {
 	private Foudre upperBlock;
 
 	public Foudre(Material materialIn, String name, float resistance, float hardness, boolean upperLayer) {
-		super(materialIn, name, resistance, hardness);
+		super(materialIn, name, resistance, hardness, VESSEL);
 		this.upperLayer = upperLayer;
 		this.lowerBlock = this;
 		this.upperBlock = this;
@@ -182,7 +185,7 @@ public class Foudre extends Barrel {
 			}
 		}
 
-		TileEntityBarrel barrel = super.getBarrelEntity(worldIn, pos);
+		StorageBarrelTile barrel = super.getBarrelEntity(worldIn, pos);
 
 		if (barrel != null) {
 			barrel.readFromItemStack(stack);
@@ -196,7 +199,7 @@ public class Foudre extends Barrel {
 	}
 
 	@Override
-	protected TileEntityBarrel getBarrelEntity(IBlockAccess worldIn, BlockPos pos) {
+	protected StorageBarrelTile getBarrelEntity(IBlockAccess worldIn, BlockPos pos) {
 		return super.getBarrelEntity(worldIn, this.getBasePos(worldIn, pos));
 	}
 
@@ -210,7 +213,7 @@ public class Foudre extends Barrel {
 			|| BarrelFluidCompat.isSupplementalMilkItem(held);
 	}
 
-	@Override protected boolean trySpecialFluidInteraction(TileEntityBarrel barrel, EntityPlayer player,
+	@Override protected boolean trySpecialFluidInteraction(StorageBarrelTile barrel, EntityPlayer player,
 			EnumHand hand, ItemStack held) {
 		if (BarrelFluidCompat.isSupplementalMilkItem(held)) {
 			Fluid milk = BarrelFluidCompat.getMilkFluid();
@@ -293,7 +296,7 @@ public class Foudre extends Barrel {
 		}
 
 		ItemStack drop = new ItemStack(item, 1, this.damageDropped(state));
-		TileEntityBarrel barrel = this.getBarrelEntity(world, pos);
+		StorageBarrelTile barrel = this.getBarrelEntity(world, pos);
 
 		if (barrel != null) {
 			barrel.writeToItemStack(drop);

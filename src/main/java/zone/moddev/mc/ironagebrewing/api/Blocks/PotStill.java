@@ -11,7 +11,7 @@ import java.util.Set;
 import zone.moddev.mc.ironagebrewing.IronAgeBrewing;
 import zone.moddev.mc.ironagebrewing.api.BarrelFluidCompat;
 import zone.moddev.mc.ironagebrewing.api.Enumerations.FoudrePart;
-import zone.moddev.mc.ironagefurniture.api.FluidContainerTransfer;
+import zone.moddev.mc.skysfurniturecore.api.vessel.FluidContainerTransfer;
 import zone.moddev.mc.ironagebrewing.api.Items.DrinkContainerHelper;
 import zone.moddev.mc.ironagebrewing.api.tile.TileEntityPotStill;
 import zone.moddev.mc.ironagebrewing.api.tile.TileEntityPotStillPort;

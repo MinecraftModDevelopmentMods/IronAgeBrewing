@@ -34,41 +34,41 @@ public final class BrewingRecipes {
 			GameRegistry.addRecipe(new PotStillRecipe(foudre, still));
 			int wood = ItemDrinkware.getWoodIndex(suffix);
 			if (wood >= 0) {
-				addDrinkware(VesselType.TANKARD, MaterialType.WOOD, wood, planks,
+				addDrinkware(VesselType.TANKARD, MaterialType.WOOD, wood, 4, planks,
 					"x x", "x x", " xx");
-				addDrinkware(VesselType.MUG, MaterialType.WOOD, wood, planks,
+				addDrinkware(VesselType.MUG, MaterialType.WOOD, wood, 4, planks,
 					"x x", "xxx");
 			}
 		});
 		for (int glass = 0; glass < 17; glass++) {
 			ItemStack pane = glass == 0 ? new ItemStack(Blocks.GLASS_PANE)
 				: new ItemStack(Blocks.STAINED_GLASS_PANE, 1, glass - 1);
-			addDrinkware(VesselType.TANKARD, MaterialType.GLASS, glass, pane,
+			addDrinkware(VesselType.TANKARD, MaterialType.GLASS, glass, 6, pane,
 				"x x", "x x", " xx");
-			addDrinkware(VesselType.WINE_GLASS, MaterialType.GLASS, glass, pane,
+			addDrinkware(VesselType.WINE_GLASS, MaterialType.GLASS, glass, 8, pane,
 				"x x", " x ", " x ");
-			addDrinkware(VesselType.SPIRIT_GLASS, MaterialType.GLASS, glass, pane,
+			addDrinkware(VesselType.SPIRIT_GLASS, MaterialType.GLASS, glass, 24, pane,
 				"x x", " x ", "xxx");
-			addDrinkware(VesselType.SHOT_GLASS, MaterialType.GLASS, glass, pane,
+			addDrinkware(VesselType.SHOT_GLASS, MaterialType.GLASS, glass, 40, pane,
 				"x x", "xxx");
 		}
 		for (MetalVariant metal : ItemDrinkware.getAvailableMetals()) {
 			int index = ItemDrinkware.getMetalIndex(metal);
-			addDrinkware(VesselType.TANKARD, MaterialType.METAL, index, metal.getIngotOreName(),
+			addDrinkware(VesselType.TANKARD, MaterialType.METAL, index, 4, metal.getIngotOreName(),
 				"x x", "x x", " xx");
-			addDrinkware(VesselType.MUG, MaterialType.METAL, index, metal.getIngotOreName(),
+			addDrinkware(VesselType.MUG, MaterialType.METAL, index, 4, metal.getIngotOreName(),
 				"x x", "xxx");
 		}
-		addDrinkware(VesselType.MUG, MaterialType.CLAY, 0, Items.BRICK, "x x", "xxx");
+		addDrinkware(VesselType.MUG, MaterialType.CLAY, 0, 4, Items.BRICK, "x x", "xxx");
 	}
 
-	private static void addDrinkware(VesselType vessel, MaterialType material, int variant,
+	private static void addDrinkware(VesselType vessel, MaterialType material, int variant, int outputCount,
 			Object ingredient, String... pattern) {
 		Object[] args = new Object[pattern.length + 2];
 		for (int i = 0; i < pattern.length; i++) args[i] = pattern[i];
 		args[pattern.length] = Character.valueOf('x');
 		args[pattern.length + 1] = ingredient;
-		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ItemObjectHolder.drinkware, 4,
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(ItemObjectHolder.drinkware, outputCount,
 			ItemDrinkware.getMetadata(vessel, material, variant)), args));
 	}
 }

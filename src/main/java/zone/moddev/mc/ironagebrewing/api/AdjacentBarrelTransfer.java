@@ -1,9 +1,9 @@
 package zone.moddev.mc.ironagebrewing.api;
 
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel;
-import zone.moddev.mc.ironagebrewing.api.tile.TileEntityFoudre;
-
 import javax.annotation.Nullable;
+
+import zone.moddev.mc.ironagebrewing.api.tile.TileEntityFoudre;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageBarrelTile;
 
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
@@ -14,6 +14,7 @@ import net.minecraftforge.fluids.FluidUtil;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 
 public final class AdjacentBarrelTransfer {
+
 	private AdjacentBarrelTransfer() {
 		throw new IllegalAccessError("This class cannot be instantiated");
 	}
@@ -30,7 +31,7 @@ public final class AdjacentBarrelTransfer {
 			basePos.offset(facing.rotateYCCW()).offset(front) };
 
 		for (BlockPos pos : positions) {
-			TileEntityBarrel barrel = getNormalBarrel(world, pos);
+			StorageBarrelTile barrel = getNormalBarrel(world, pos);
 
 			if (barrel == null) {
 				continue;
@@ -53,13 +54,13 @@ public final class AdjacentBarrelTransfer {
 	}
 
 	@Nullable
-	public static TileEntityBarrel findBarrel(World world, BlockPos basePos, EnumFacing facing) {
+	public static StorageBarrelTile findBarrel(World world, BlockPos basePos, EnumFacing facing) {
 		if (world == null || basePos == null || facing == null) {
 			return null;
 		}
 
 		EnumFacing front = facing.getOpposite();
-		TileEntityBarrel barrel = getNormalBarrel(world, basePos.offset(front));
+		StorageBarrelTile barrel = getNormalBarrel(world, basePos.offset(front));
 
 		if (barrel != null) {
 			return barrel;
@@ -73,13 +74,13 @@ public final class AdjacentBarrelTransfer {
 		return transferred != null && transferred.getFluid() != null && transferred.amount > 0;
 	}
 
-	private static TileEntityBarrel getNormalBarrel(World world, BlockPos pos) {
+	private static StorageBarrelTile getNormalBarrel(World world, BlockPos pos) {
 		TileEntity tileEntity = world.getTileEntity(pos);
 
-		if (!(tileEntity instanceof TileEntityBarrel) || tileEntity instanceof TileEntityFoudre) {
+		if (!(tileEntity instanceof StorageBarrelTile) || tileEntity instanceof TileEntityFoudre) {
 			return null;
 		}
 
-		return (TileEntityBarrel)tileEntity;
+		return (StorageBarrelTile)tileEntity;
 	}
 }

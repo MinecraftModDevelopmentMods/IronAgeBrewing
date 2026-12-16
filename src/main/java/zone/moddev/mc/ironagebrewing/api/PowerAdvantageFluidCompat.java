@@ -13,6 +13,7 @@ import zone.moddev.mc.ironagebrewing.IronAgeBrewing;
 import cyano.poweradvantage.api.fluid.FluidNetworkApi;
 import net.minecraft.block.Block;
 import net.minecraft.util.EnumFacing;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.fluids.Fluid;
@@ -26,6 +27,9 @@ public final class PowerAdvantageFluidCompat {
 	private static final String POWER_ADVANTAGE_MODID = "poweradvantage";
 	private static final int NO_TRANSFER = 0;
 	private static final int MAX_TRANSFER_PER_PULSE = Fluid.BUCKET_VOLUME;
+	private static final ResourceLocation BASE_POWER_TERMINAL = new ResourceLocation(BASE_POWER_MODID, "fluid_pipe_terminal");
+	private static final ResourceLocation LEGACY_TERMINAL = new ResourceLocation(POWER_ADVANTAGE_MODID, "fluid_pipe_terminal");
+	private static final ThreadLocal<PipeOffer> ACTIVE_OFFER = new ThreadLocal<>();
 
 	private static boolean backendResolved;
 	private static boolean backendFailureLogged;
@@ -53,6 +57,12 @@ public final class PowerAdvantageFluidCompat {
 		}
 
 		Backend selected = getBackend();
+		if (selected == Backend.DISABLED) {
+			return NO_TRANSFER;
+		}
+
+		PipeOffer previous = ACTIVE_OFFER.get();
+		ACTIVE_OFFER.set(new PipeOffer(world, availableFluid));
 		try {
 			switch (selected) {
 			case API:
@@ -65,6 +75,44 @@ public final class PowerAdvantageFluidCompat {
 		} catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
 			disableFailedBackend(selected, failure);
 			return NO_TRANSFER;
+		} finally {
+			if (previous == null) {
+				ACTIVE_OFFER.remove();
+			} else {
+				ACTIVE_OFFER.set(previous);
+			}
+		}
+	}
+
+	/**
+	 * Advantage terminals rebuild a stack from just the fluid type and volume. Both the capacity check
+	 * and the fill run inside the outlet's offer, so a connected Brewing inlet can recover its drink
+	 * data without guessing from a previous pulse or changing the volume requested by the terminal.
+	 */
+	@Nullable
+	public static FluidStack restoreInletTags(World world, BlockPos inlet, @Nullable EnumFacing from,
+			@Nullable FluidStack incoming) {
+		PipeOffer offer = ACTIVE_OFFER.get();
+		if (offer == null || offer.world != world || from == null || incoming == null || incoming.tag != null
+				|| offer.fluid.tag == null || offer.fluid.getFluid() != incoming.getFluid()) {
+			return incoming;
+		}
+
+		ResourceLocation sender = world.getBlockState(inlet.offset(from)).getBlock().getRegistryName();
+		if (!BASE_POWER_TERMINAL.equals(sender) && !LEGACY_TERMINAL.equals(sender)) {
+			return incoming;
+		}
+
+		return new FluidStack(offer.fluid, incoming.amount);
+	}
+
+	private static final class PipeOffer {
+		private final World world;
+		private final FluidStack fluid;
+
+		private PipeOffer(World world, FluidStack fluid) {
+			this.world = world;
+			this.fluid = fluid;
 		}
 	}
 

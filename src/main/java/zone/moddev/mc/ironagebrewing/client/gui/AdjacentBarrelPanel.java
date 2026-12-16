@@ -1,7 +1,7 @@
 package zone.moddev.mc.ironagebrewing.client.gui;
 
 import zone.moddev.mc.ironagebrewing.api.DrinkDisplayHelper;
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageBarrelTile;
 
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
@@ -10,6 +10,7 @@ import net.minecraft.client.resources.I18n;
 import net.minecraftforge.fluids.FluidStack;
 
 public final class AdjacentBarrelPanel {
+
 	public static final int WIDTH = 106;
 	public static final int HEIGHT = 112;
 	public static final int DRAIN_BUTTON_X = 9;
@@ -74,7 +75,7 @@ public final class AdjacentBarrelPanel {
 	}
 
 	public static void drawForeground(FontRenderer fontRenderer, int left, int top,
-			TileEntityBarrel barrel) {
+			StorageBarrelTile barrel) {
 		drawFittedCenteredText(fontRenderer, I18n.format("gui.ironagebrewing.transfer.barrel"),
 			left + NAME_X, NAME_WIDTH, top + TITLE_Y);
 
@@ -92,7 +93,7 @@ public final class AdjacentBarrelPanel {
 			left + NAME_X, NAME_WIDTH, top + AMOUNT_Y);
 	}
 
-	public static int getGaugeFillWidth(TileEntityBarrel barrel) {
+	public static int getGaugeFillWidth(StorageBarrelTile barrel) {
 		if (barrel == null || barrel.getCapacity() <= 0 || barrel.getFluidAmount() <= 0) {
 			return 0;
 		}

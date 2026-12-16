@@ -136,7 +136,7 @@ dependencies {
     implementation minecraft.dependency("net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}")
     compileOnly files(iafJar.map { file(it) })
     compileOnly files(coreJar.map { file(it) })
-    testRuntimeOnly files(iafJar.map { file(it) }, coreJar.map { file(it) })
+    testImplementation files(iafJar.map { file(it) }, coreJar.map { file(it) })
     add('basePowerFixture', "curse.maven:basepower-${basepower_project_id}:${basepower_file_id}")
     compileOnly files(mappedBasePower.flatMap { it.output }).builtBy(mappedBasePower)
     compileOnly "mezz.jei:jei_1.10.2:${project.jei_version}:api"

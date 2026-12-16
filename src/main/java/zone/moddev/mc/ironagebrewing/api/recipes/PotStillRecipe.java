@@ -1,6 +1,6 @@
 package zone.moddev.mc.ironagebrewing.api.recipes;
 
-import zone.moddev.mc.ironagefurniture.api.tile.TileEntityBarrel;
+import zone.moddev.mc.skysfurniturecore.api.storage.StorageBarrelTile;
 
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
@@ -11,6 +11,7 @@ import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.world.World;
 
 public class PotStillRecipe implements IRecipe {
+
 	private final Block sourceFoudre;
 	private final Block potStill;
 	private final ItemStack output;
@@ -87,7 +88,7 @@ public class PotStillRecipe implements IRecipe {
 		return stack != null
 			&& stack.stackSize > 0
 			&& stack.getItem() == Item.getItemFromBlock(this.sourceFoudre)
-			&& TileEntityBarrel.getFluidFromItemStack(stack) == null;
+			&& StorageBarrelTile.getFluidFromItemStack(stack) == null;
 	}
 
 	private boolean isFurnace(ItemStack stack) {
