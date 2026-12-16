@@ -6,7 +6,7 @@
     "particle": "minecraft:blocks/log_oak",
     "iron": "minecraft:blocks/iron_block",
     "inside": "minecraft:blocks/coal_block",
-    "ember": "minecraft:blocks/lava_still"
+    "ember": "minecraft:blocks/furnace_front_off"
   },
   "elements": [
     {
@@ -533,6 +533,7 @@
       ],
       "faces": {
         "north": {
+          "uv": [4, 12, 8, 16],
           "texture": "#ember"
         },
         "east": {

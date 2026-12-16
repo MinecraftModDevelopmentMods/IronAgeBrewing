@@ -11,7 +11,6 @@ import zone.moddev.mc.ironagebrewing.api.PotStillDistillingRegistry;
 import zone.moddev.mc.ironagebrewing.api.PotStillDistillingRegistry.DistillationResult;
 import zone.moddev.mc.skysfurniturecore.api.storage.StorageBarrelTile;
 
-import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.IInventory;
@@ -24,7 +23,9 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.TileEntityFurnace;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
+import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.EnumSkyBlock;
 import net.minecraft.world.World;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.fluids.Fluid;
@@ -35,11 +36,13 @@ import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fluids.capability.FluidTankPropertiesWrapper;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidTankProperties;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.wrapper.InvWrapper;
 
-public class TileEntityPotStill extends TileEntity implements IInventory, ITickable,
+public class TileEntityPotStill extends TileEntity implements BrewingPort.Controller, IInventory, ITickable,
 		net.minecraftforge.fluids.IFluidHandler {
 	public static final int INPUT_CAPACITY = PotStillDistillingRegistry.INPUT_CAPACITY;
 	public static final int OUTPUT_CAPACITY = PotStillDistillingRegistry.OUTPUT_CAPACITY;
@@ -79,6 +82,7 @@ public class TileEntityPotStill extends TileEntity implements IInventory, ITicka
 	private FluidStack batchOutput;
 	private String batchName = "";
 	private FluidPortMode portMode = FluidPortMode.LOCKED;
+	private boolean fireboxWasLit;
 
 	public TileEntityPotStill() {
 		this.inputTank.setTileEntity(this);
@@ -87,7 +91,13 @@ public class TileEntityPotStill extends TileEntity implements IInventory, ITicka
 
 	@Override
 	public void update() {
-		if (this.world == null || this.world.isRemote) {
+		if (this.world == null) {
+			return;
+		}
+
+		// The first tick also covers a batch loaded from disk or received in a chunk packet.
+		this.refreshFireboxLight();
+		if (this.world.isRemote) {
 			return;
 		}
 
@@ -104,6 +114,29 @@ public class TileEntityPotStill extends TileEntity implements IInventory, ITicka
 		} else if (this.distillTime % 20 == 0) {
 			this.markDirty();
 		}
+	}
+
+	private void refreshFireboxLight() {
+		if (this.fireboxWasLit == this.isDistilling()) {
+			return;
+		}
+
+		IBlockState state = this.world.getBlockState(this.pos);
+		if (!(state.getBlock() instanceof PotStill)) {
+			return;
+		}
+
+		BlockPos right = PotStill.resolvePartPos(this.pos, state.getValue(PotStill.FACING), FoudrePart.FRONT_RIGHT, false);
+		this.world.checkLightFor(EnumSkyBlock.BLOCK, this.pos);
+		this.world.checkLightFor(EnumSkyBlock.BLOCK, right);
+		this.fireboxWasLit = this.isDistilling();
+	}
+
+	@Override
+	@SideOnly(Side.CLIENT)
+	public AxisAlignedBB getRenderBoundingBox() {
+		// The opening extends four pixels beyond the controller onto the other front panel.
+		return new AxisAlignedBB(this.pos).expand(0.25D, 0, 0.25D);
 	}
 
 	public String getContainerNameKey() {
@@ -718,6 +751,7 @@ public class TileEntityPotStill extends TileEntity implements IInventory, ITicka
 		this.markDirty();
 
 		if (this.world != null && !this.world.isRemote && this.pos != null) {
+			this.refreshFireboxLight();
 			IBlockState state = this.world.getBlockState(this.pos);
 			this.world.notifyBlockUpdate(this.pos, state, state, 3);
 			this.world.updateComparatorOutputLevel(this.pos, state.getBlock());
@@ -834,18 +868,8 @@ public class TileEntityPotStill extends TileEntity implements IInventory, ITicka
 
 		FoudrePart part = inlet ? FoudrePart.BACK_LEFT : FoudrePart.BACK_RIGHT;
 		BlockPos portPos = PotStill.resolvePartPos(this.pos, state.getValue(PotStill.FACING), part, inlet);
-		BlockPos attachmentPos = portPos.offset(PotStill.getPortFace(state.getValue(PotStill.FACING)));
-		TileEntity tileEntity = this.world.getTileEntity(attachmentPos);
-
-		if (tileEntity instanceof net.minecraftforge.fluids.IFluidHandler
-				|| tileEntity != null && tileEntity.hasCapability(CapabilityFluidHandler.FLUID_HANDLER_CAPABILITY,
-					PotStill.getPortFace(state.getValue(PotStill.FACING)).getOpposite())) {
-			return true;
-		}
-
-		Block block = this.world.getBlockState(attachmentPos).getBlock();
-		return block != null && block.getRegistryName() != null
-			&& block.getRegistryName().toString().endsWith("fluid_pipe_terminal");
+		EnumFacing face = PotStill.getPortFace(state.getValue(PotStill.FACING));
+		return FluidPortConnection.isConnected(this.world, portPos, face);
 	}
 
 	private int getFuelTicksAvailable() {

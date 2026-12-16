@@ -19,7 +19,6 @@ import net.minecraft.inventory.ItemStackHelper;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
-import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ITickable;
 import net.minecraft.util.math.BlockPos;
@@ -35,7 +34,7 @@ import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.wrapper.InvWrapper;
 
-public class TileEntityFoudre extends StorageBarrelTile implements IInventory, ITickable {
+public class TileEntityFoudre extends StorageBarrelTile implements BrewingPort.Controller, IInventory, ITickable {
 
 	public static final int CAPACITY = 128 * Fluid.BUCKET_VOLUME;
 	public static final int INGREDIENT_SLOTS = 4;
@@ -834,16 +833,8 @@ public class TileEntityFoudre extends StorageBarrelTile implements IInventory, I
 
 		FoudrePart part = inlet ? FoudrePart.BACK_LEFT : FoudrePart.BACK_RIGHT;
 		BlockPos portPos = Foudre.resolvePartPos(this.pos, state.getValue(Foudre.FACING), part, inlet);
-		BlockPos attachmentPos = portPos.offset(Foudre.getPortFace(state.getValue(Foudre.FACING)));
-		TileEntity tileEntity = this.world.getTileEntity(attachmentPos);
-
-		if (tileEntity instanceof net.minecraftforge.fluids.IFluidHandler) {
-			return true;
-		}
-
-		Block block = this.world.getBlockState(attachmentPos).getBlock();
-		return block != null && block.getRegistryName() != null
-			&& block.getRegistryName().toString().endsWith("fluid_pipe_terminal");
+		EnumFacing face = Foudre.getPortFace(state.getValue(Foudre.FACING));
+		return FluidPortConnection.isConnected(this.world, portPos, face);
 	}
 
 	private boolean transferAdjacentBarrel(boolean barrelToFoudre, boolean doTransfer) {

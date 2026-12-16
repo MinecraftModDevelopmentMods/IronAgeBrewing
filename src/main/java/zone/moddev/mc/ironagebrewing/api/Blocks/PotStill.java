@@ -27,18 +27,24 @@ import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
+import net.minecraft.init.SoundEvents;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.util.Mirror;
 import net.minecraft.util.Rotation;
+import net.minecraft.util.SoundCategory;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.fluids.FluidUtil;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 
 public class PotStill extends Barrel {
 	public static final PropertyDirection FACING = BlockHorizontal.FACING;
@@ -49,6 +55,7 @@ public class PotStill extends Barrel {
 	private static final Set<BlockPos> REMOVING_PARTS = new HashSet<BlockPos>();
 	private static final FoudrePart INLET_PART = FoudrePart.BACK_LEFT;
 	private static final FoudrePart OUTLET_PART = FoudrePart.BACK_RIGHT;
+	private static final int FIREBOX_LIGHT = 13;
 
 	private final boolean upperLayer;
 	private PotStill lowerBlock;
@@ -309,6 +316,50 @@ public class PotStill extends Barrel {
 
 		return !this.upperLayer && state.getValue(PART) == FoudrePart.FRONT_LEFT ? new TileEntityPotStill()
 			: new TileEntityPotStillPort();
+	}
+
+	@Override
+	public int getLightValue(IBlockState state, IBlockAccess world, BlockPos pos) {
+		if (this.upperLayer || state.getValue(PART).getDepthOffset() != 0 || world == null || pos == null) {
+			return 0;
+		}
+
+		// The firebox straddles the two front blocks. A light query must never load the neighbouring chunk.
+		BlockPos base = this.getBasePos(pos, state);
+		TileEntity tile;
+		if (world instanceof World) {
+			World level = (World)world;
+			if (!level.isBlockLoaded(base)) {
+				return 0;
+			}
+
+			tile = level.getChunkFromBlockCoords(base).getTileEntity(base, Chunk.EnumCreateEntityType.CHECK);
+		} else {
+			tile = world.getTileEntity(base);
+		}
+
+		return tile instanceof TileEntityPotStill && ((TileEntityPotStill)tile).isDistilling() ? FIREBOX_LIGHT : 0;
+	}
+
+	@Override
+	@SideOnly(Side.CLIENT)
+	public void randomDisplayTick(IBlockState state, World world, BlockPos pos, Random random) {
+		if (state.getValue(PART) != FoudrePart.FRONT_LEFT || this.getLightValue(state, world, pos) == 0) {
+			return;
+		}
+
+		EnumFacing facing = state.getValue(FACING);
+		EnumFacing right = facing.rotateYCCW();
+		double across = 0.5D + (random.nextDouble() - 0.5D) * 0.4D;
+		double x = pos.getX() + 0.5D + right.getFrontOffsetX() * across - facing.getFrontOffsetX() * 0.6D;
+		double z = pos.getZ() + 0.5D + right.getFrontOffsetZ() * across - facing.getFrontOffsetZ() * 0.6D;
+		double y = pos.getY() + (3.5D + random.nextDouble() * 2.0D) / 16.0D;
+
+		world.spawnParticle(EnumParticleTypes.SMOKE_NORMAL, x, y, z, 0, 0, 0);
+		world.spawnParticle(EnumParticleTypes.FLAME, x, y, z, 0, 0, 0);
+		if (random.nextFloat() < 0.1F) {
+			world.playSound(x, y, z, SoundEvents.BLOCK_FURNACE_FIRE_CRACKLE, SoundCategory.BLOCKS, 0.8F, 1.0F, false);
+		}
 	}
 
 	@Override

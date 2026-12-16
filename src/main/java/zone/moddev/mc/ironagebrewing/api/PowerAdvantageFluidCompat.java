@@ -44,6 +44,10 @@ public final class PowerAdvantageFluidCompat {
 		getBackend();
 	}
 
+	public static boolean isTerminal(@Nullable ResourceLocation block) {
+		return BASE_POWER_TERMINAL.equals(block) || LEGACY_TERMINAL.equals(block);
+	}
+
 	public static int tryTransferFromOutlet(World world, BlockPos portPos, @Nullable EnumFacing portFace,
 			@Nullable FluidStack availableFluid) {
 		if (world == null || world.isRemote || portPos == null || portFace == null || availableFluid == null
@@ -99,7 +103,7 @@ public final class PowerAdvantageFluidCompat {
 		}
 
 		ResourceLocation sender = world.getBlockState(inlet.offset(from)).getBlock().getRegistryName();
-		if (!BASE_POWER_TERMINAL.equals(sender) && !LEGACY_TERMINAL.equals(sender)) {
+		if (!isTerminal(sender)) {
 			return incoming;
 		}
 

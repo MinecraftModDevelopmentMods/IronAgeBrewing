@@ -7,7 +7,9 @@ import zone.moddev.mc.ironagebrewing.ItemObjectHolder;
 import zone.moddev.mc.ironagebrewing.api.Items.ItemDrinkware;
 import zone.moddev.mc.ironagebrewing.api.Items.ItemFluidBottle;
 import zone.moddev.mc.ironagebrewing.api.tile.TileEntityFoudre;
+import zone.moddev.mc.ironagebrewing.api.tile.TileEntityPotStill;
 import zone.moddev.mc.ironagebrewing.client.render.TileEntityFoudreRenderer;
+import zone.moddev.mc.ironagebrewing.client.render.TileEntityPotStillRenderer;
 import zone.moddev.mc.ironagebrewing.client.resources.GeneratedModelResourcePack;
 import zone.moddev.mc.skysfurniturecore.client.render.SurfaceRenderContext;
 import zone.moddev.mc.skysfurniturecore.client.render.SurfaceRenderRegistry;
@@ -31,6 +33,7 @@ public final class ClientProxy extends CommonProxy {
 	@Override public void preInit() {
 		GeneratedModelResourcePack.install();
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityFoudre.class, new TileEntityFoudreRenderer());
+		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityPotStill.class, new TileEntityPotStillRenderer());
 		registerBlocks(BlockObjectHolder.foudre_wood_ironage);
 		registerBlocks(BlockObjectHolder.pot_still_wood_ironage);
 		registerBottle();

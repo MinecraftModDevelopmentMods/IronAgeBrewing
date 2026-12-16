@@ -22,9 +22,17 @@ Choose **Lock** to stop. A sealed foudre or an active still locks its valves.
 The **Fill** and **Drain** buttons in the barrel panel only move fluid to or
 from an adjacent barrel.
 
-Direct pipe transfers between Brewing vessels preserve the drink's age and
-distillation count. An intermediate tank can discard this information if it
-stores only the fluid type and amount.
+The outlet offers up to 1,000 mB every eight ticks and drains only the
+amount the receiver accepts. Pipes can also pull through the open outlet.
+Both vessels recognise Forge fluid capabilities and legacy fluid handlers
+on the adjacent block.
+
+With Immersive Engineering 0.10-61, connect **Fluid Pipes** straight between
+the vessels. An unpressurised connection moves up to 50 mB per offer.
+Keep pumps out of drink lines. This version's Fluid Pump discards age and
+distillation data when it sends a drink onwards. Brewing blocks tagged
+fluids at a directly attached pump and allows plain fluids such as sugar
+wash. It cannot detect a pump or a tank further along the line.
 
 The public runtime, sources and Javadoc artifacts are produced by
 `gradlew check build javadoc auditArtifacts`. A disposable local-server
