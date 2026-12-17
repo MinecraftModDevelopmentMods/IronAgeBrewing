@@ -12,7 +12,10 @@ basePower 1.10.2 JAR (CurseForge project 1780140, file 9408450) for its
 compile-only fluid API. Use `-PbasePowerJar=<path>` to supply those same
 verified bytes locally. The build also verifies Extra Utilities 2 1.9.9
 (project 225561, file 2678371, override `-PextraUtilitiesJar=<path>`) for
-its pipe API. JEI, Advantage and Extra Utilities 2 are optional at runtime.
+its pipe API. For XNet connectors the build uses XNet 1.5.0 and McJtyLib
+2.5.3. Supply the pinned files with `-PxnetJar=<path>` and
+`-PmcjtylibJar=<path>` to skip downloading them. These integrations and
+JEI are optional at runtime.
 Brewing accepts the typed API from `basepower` or the original
 `poweradvantage` integration,
 including its legacy fallback. Use separate run directories for them.
@@ -34,6 +37,12 @@ outlet and put the first **Transfer Pipe** in the node's block. Extend the
 pipe to the receiving inlet. The node collects fluid while the source is
 set to **Drain**. Once collected, it can still reach a receiver set to
 **Flood** even after you lock the source.
+
+With XNet, attach a **Connector** or **Advanced Connector** directly to
+each port. Keep the connector face towards the vessel enabled. On a
+powered controller, enable a **Fluid** channel with the source set to
+**EXT** and the destination set to **INS**. The controller transfers
+fluid directly between the open valves.
 
 With Immersive Engineering 0.10-61, connect **Fluid Pipes** straight between
 the vessels. An unpressurised connection moves up to 50 mB per offer.

@@ -8,6 +8,8 @@ import com.rwtema.extrautils2.transfernodes.IPipe;
 import com.rwtema.extrautils2.transfernodes.TransferHelper;
 import com.rwtema.extrautils2.utils.CapGetter;
 
+import mcjty.xnet.blocks.cables.ConnectorTileEntity;
+
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
@@ -34,11 +36,23 @@ final class FluidPortConnection {
 		}
 
 		EnumFacing pipeSide = face.getOpposite();
-		if (isTerminal(world, adjacent) || handler(world.getTileEntity(adjacent), pipeSide) != null) {
+		TileEntity pipe = world.getTileEntity(adjacent);
+		if (isTerminal(world, adjacent) || handler(pipe, pipeSide) != null) {
 			return true;
 		}
 
-		return Loader.isModLoaded("extrautils2") && ExtraUtilities.connects(world, adjacent, pipeSide);
+		if (Loader.isModLoaded("extrautils2") && ExtraUtilities.connects(world, adjacent, pipeSide)) {
+			return true;
+		}
+
+		return Loader.isModLoaded("xnet") && XNet.connects(pipe, pipeSide);
+	}
+
+	// XNet's controller pulls from the vessel directly. The connector has no fluid tank of its own.
+	private static final class XNet {
+		static boolean connects(@Nullable TileEntity tile, EnumFacing side) {
+			return tile instanceof ConnectorTileEntity && !tile.isInvalid() && ((ConnectorTileEntity)tile).isEnabled(side);
+		}
 	}
 
 	// Transfer Pipes expose the adjacent vessel's handler to a node. Offering fluid to

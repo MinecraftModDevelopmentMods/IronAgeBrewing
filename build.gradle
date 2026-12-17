@@ -125,6 +125,8 @@ def verifiedApi = { String name, String coordinate, String sha256 ->
 
 def basePowerJar = verifiedApi('basePower', "curse.maven:basepower-${basepower_project_id}:${basepower_file_id}", basepower_sha256)
 def extraUtilitiesJar = verifiedApi('extraUtilities', "curse.maven:extra-utilities-${extrautils2_project_id}:${extrautils2_file_id}", extrautils2_sha256)
+def xnetJar = verifiedApi('xnet', "curse.maven:xnet-${xnet_project_id}:${xnet_file_id}", xnet_sha256)
+def mcjtylibJar = verifiedApi('mcjtylib', "curse.maven:mcjtylib-${mcjtylib_project_id}:${mcjtylib_file_id}", mcjtylib_sha256)
 def mappedBasePower = renamer.classes('mapBasePowerApi') {
     dependsOn basePowerJar
     input.set(layout.file(providers.provider { basePowerJar.singleFile }))
@@ -141,6 +143,8 @@ dependencies {
     testImplementation files(iafJar.map { file(it) }, coreJar.map { file(it) })
     compileOnly files(mappedBasePower.flatMap { it.output }).builtBy(mappedBasePower)
     compileOnly extraUtilitiesJar
+    compileOnly xnetJar
+    compileOnly mcjtylibJar
     compileOnly "mezz.jei:jei_1.10.2:${project.jei_version}:api"
     testImplementation 'junit:junit:4.13.2'
 }
@@ -192,6 +196,7 @@ tasks.register('auditArtifacts') {
             if (names.any { it.startsWith('zone/moddev/mc/ironagefurniture/')
                     || it.startsWith('zone/moddev/mc/basepower/')
                     || it.startsWith('com/rwtema/extrautils2/') || it.startsWith('assets/extrautils2/')
+                    || it.startsWith('mcjty/') || it.startsWith('assets/xnet/') || it.startsWith('assets/mcjtylib/')
                     || it.startsWith('cyano/poweradvantage/') || it.startsWith('assets/harvestcraft/') })
                 throw new GradleException('Optional/parent dependency bundled in brewing JAR')
             runtime.entries().findAll { it.name.endsWith('.class') }.each { entry ->
