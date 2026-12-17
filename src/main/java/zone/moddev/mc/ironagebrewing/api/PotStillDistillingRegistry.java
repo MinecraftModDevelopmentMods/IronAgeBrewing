@@ -565,6 +565,34 @@ public final class PotStillDistillingRegistry {
 		return fluid;
 	}
 
+	/** A new first pass uses the still's normal yield. Further passes are determined by the spirit itself. */
+	public static Runnable registerFirstPass(Fluid input, Fluid output) {
+		if (input == null || isSpiritFluid(input) || !isSpiritFluid(output)) {
+			throw new IllegalArgumentException("A first pass needs a non-spirit input and a registered spirit output");
+		}
+
+		if (FIRST_PASS_RECIPES.containsKey(input)) {
+			throw new IllegalArgumentException("Remove the existing pot still recipe before replacing " + input.getName());
+		}
+
+		addFirstPass(input, output, SPIRIT_PROFILES.get(output).displayName);
+		return () -> FIRST_PASS_RECIPES.remove(input);
+	}
+
+	/** Preserve the catalogue order when CraftTweaker rolls back a pack's changes. */
+	public static Runnable removeFirstPass(Fluid input) {
+		if (input == null || !FIRST_PASS_RECIPES.containsKey(input)) {
+			throw new IllegalArgumentException("No first pass registered for " + (input == null ? "missing input" : input.getName()));
+		}
+
+		Map<Fluid, DistillationRecipe> before = new LinkedHashMap<>(FIRST_PASS_RECIPES);
+		FIRST_PASS_RECIPES.remove(input);
+		return () -> {
+			FIRST_PASS_RECIPES.clear();
+			FIRST_PASS_RECIPES.putAll(before);
+		};
+	}
+
 	private static void addFirstPass(Fluid input, Fluid output, String outputName) {
 		if (input != null && output != null) {
 			FIRST_PASS_RECIPES.put(input, new DistillationRecipe(output, outputName));

@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import javax.annotation.Nullable;
 
@@ -887,6 +888,51 @@ public final class FoudreBrewingRegistry {
 		return Collections.unmodifiableList(RECIPES);
 	}
 
+	/** Water starts a full batch. Other inputs use the same volume and provenance rules as an infusion. */
+	public static Runnable addBatch(String id, Fluid input, Fluid output, int ticks, List<IngredientRequirement> ingredients) {
+		if (id == null || !id.matches("[a-z0-9_.:-]+") || ticks <= 0) {
+			throw new IllegalArgumentException("Expected a lowercase recipe ID and a positive brewing time in ticks");
+		}
+
+		if (RECIPES.stream().anyMatch(recipe -> id.equals(recipe.getId()))) {
+			throw new IllegalArgumentException("Remove the existing foudre recipe before replacing " + id);
+		}
+
+		if (input == null || input == output || !REGISTERED_FLUIDS.contains(output)) {
+			throw new IllegalArgumentException("Choose a different registered brewing fluid for the output");
+		}
+
+		if (ingredients == null || ingredients.isEmpty() || ingredients.size() > 4
+				|| ingredients.stream().anyMatch(ingredient -> ingredient == null || !ingredient.isValid())) {
+			throw new IllegalArgumentException("A foudre needs one to four valid ingredients");
+		}
+
+		String name = new FluidStack(output, Fluid.BUCKET_VOLUME).getLocalizedName();
+		IngredientRequirement[] requirements = ingredients.toArray(new IngredientRequirement[0]);
+
+		if (input == FluidRegistry.WATER) {
+			addRecipe(id, name, output, ticks, requirements);
+		} else {
+			addInfusionRecipe(id, name, input, output, ticks, requirements);
+		}
+
+		FoudreBrewingRecipe added = RECIPES.get(RECIPES.size() - 1);
+		return () -> RECIPES.remove(added);
+	}
+
+	/** Undo restores the original position because recipe order breaks ties between equally specific matches. */
+	public static Runnable removeBatch(String id) {
+		for (int index = 0; index < RECIPES.size(); index++) {
+			if (RECIPES.get(index).getId().equals(id)) {
+				int position = index;
+				FoudreBrewingRecipe removed = RECIPES.remove(index);
+				return () -> RECIPES.add(position, removed);
+			}
+		}
+
+		throw new IllegalArgumentException("Unknown foudre recipe " + id);
+	}
+
 	public static Set<Fluid> getRegisteredFluids() {
 		return Collections.unmodifiableSet(REGISTERED_FLUIDS);
 	}
@@ -1679,15 +1725,22 @@ public final class FoudreBrewingRegistry {
 		}
 	}
 
-	private static final class IngredientRequirement {
+	public static final class IngredientRequirement {
 		private final List<ItemStack> alternatives;
 		private final int count;
+		private final Predicate<ItemStack> condition;
 
 		IngredientRequirement(ItemStack ingredient, int count) {
 			this(ingredient == null ? Collections.<ItemStack>emptyList() : Arrays.asList(ingredient), count);
 		}
 
 		IngredientRequirement(List<ItemStack> ingredients, int count) {
+			this(ingredients, count, null);
+		}
+
+		/** Alternatives supply the JEI examples. A condition can further restrict a match, for example by NBT. */
+		public IngredientRequirement(List<ItemStack> ingredients, int count, Predicate<ItemStack> condition) {
+			this.condition = condition;
 			this.alternatives = new ArrayList<ItemStack>();
 			if (ingredients != null) {
 				for (ItemStack ingredient : ingredients) {
@@ -1711,7 +1764,7 @@ public final class FoudreBrewingRegistry {
 				if (stack.getItem() == ingredient.getItem()
 						&& (ingredient.getItemDamage() == OreDictionary.WILDCARD_VALUE
 							|| stack.getItemDamage() == ingredient.getItemDamage())) {
-					return true;
+					return this.condition == null || this.condition.test(stack);
 				}
 			}
 			return false;

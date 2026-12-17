@@ -16,10 +16,61 @@ its pipe API. For XNet connectors the build uses XNet 1.5.0 and McJtyLib
 2.5.3. Supply the pinned files with `-PxnetJar=<path>` and
 `-PmcjtylibJar=<path>` to skip downloading them. Refined Storage 1.2.5
 and MCMultiPart 1.4.0 use `-PrefinedStorageJar=<path>` and
-`-PmcmultipartJar=<path>`. These integrations and JEI are optional at runtime.
+`-PmcmultipartJar=<path>`. The build also verifies CraftTweaker 3.0.26
+(project 239197, file 2433444, override `-PcraftTweakerJar=<path>`).
+These integrations and JEI are optional at runtime.
 Brewing accepts the typed API from `basepower` or the original
 `poweradvantage` integration,
 including its legacy fallback. Use separate run directories for them.
+
+## Custom recipes with CraftTweaker
+
+Put a `.zs` file in the pack's `scripts` directory. Use CraftTweaker's
+ordinary `recipes` methods for workbench recipes. For example, to make an
+oak foudre from an oak barrel and a sign, replace its original recipe.
+
+```zenscript
+recipes.remove(<ironagebrewing:foudre_wood_ironage_oak>);
+recipes.addShapeless(<ironagebrewing:foudre_wood_ironage_oak>,
+    [<ironagefurniture:barrel_wood_ironage_oak>, <minecraft:sign>]);
+```
+
+The foudre and pot still have their own recipe lists. This example lets a
+pack without HarvestCraft make mead from sugar and apples, then changes
+the spirit produced by distilling mead.
+
+```zenscript
+import mods.ironagebrewing.Foudre;
+import mods.ironagebrewing.PotStill;
+
+Foudre.addRecipe("pack_apple_mead", <liquid:water>, <liquid:ironagefurniture_mead>,
+    24000, [<minecraft:sugar> * 32, <minecraft:apple> * 16]);
+
+PotStill.removeRecipe(<liquid:ironagefurniture_mead>);
+PotStill.addRecipe(<liquid:ironagefurniture_mead>, <liquid:ironagefurniture_rum>);
+```
+
+* **Foudre.** Use a unique lowercase ID, input fluid, output drink or wash,
+  brewing time in ticks and one to four ingredients. Water requires a full
+  foudre. An infusion uses the input volume and remembers the base drink.
+  The brewing speed setting applies to scripted recipes too.
+* **Ingredients.** Items and ore dictionary entries such as
+  `<ore:cropWheat> * 3` work together. Each requirement must fit in one
+  stack. The vessel can collect that amount across several slots. Item
+  transformers are unsupported.
+* **Replacing recipes.** Run `Foudre.listRecipes();` in a script to list
+  IDs in `minetweaker.log`. Use `Foudre.removeRecipe("ale");` before
+  reusing an existing ID. The list includes recipes from installed add-ons.
+* **Pot still.** Each input has one first-pass recipe. The output must
+  be a registered spirit. The still controls yield and redistillation.
+* **Fluids.** Use plain liquid names without amounts or tags. Existing
+  drinks keep their `ironagefurniture_` fluid names for saved worlds.
+
+Use `/mt reload` with idle vessels to apply an edit. Removing a script and
+reloading restores the previous recipes. JEI updates when you join a world
+and when the scripts reload.
+
+## Fluid transfer
 
 For a direct transfer, place the vessels first. Connect the lower rear outlet
 of the source to the upper rear inlet of the receiver with ordinary fluid

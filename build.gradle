@@ -129,6 +129,7 @@ def xnetJar = verifiedApi('xnet', "curse.maven:xnet-${xnet_project_id}:${xnet_fi
 def mcjtylibJar = verifiedApi('mcjtylib', "curse.maven:mcjtylib-${mcjtylib_project_id}:${mcjtylib_file_id}", mcjtylib_sha256)
 def refinedStorageJar = verifiedApi('refinedStorage', "curse.maven:refined-storage-${refinedstorage_project_id}:${refinedstorage_file_id}", refinedstorage_sha256)
 def mcmultipartJar = verifiedApi('mcmultipart', "curse.maven:mcmultipart-${mcmultipart_project_id}:${mcmultipart_file_id}", mcmultipart_sha256)
+def craftTweakerJar = verifiedApi('craftTweaker', "curse.maven:crafttweaker-${crafttweaker_project_id}:${crafttweaker_file_id}", crafttweaker_sha256)
 def mappedBasePower = renamer.classes('mapBasePowerApi') {
     dependsOn basePowerJar
     input.set(layout.file(providers.provider { basePowerJar.singleFile }))
@@ -149,6 +150,7 @@ dependencies {
     compileOnly mcjtylibJar
     compileOnly refinedStorageJar
     compileOnly mcmultipartJar
+    compileOnly craftTweakerJar
     compileOnly "mezz.jei:jei_1.10.2:${project.jei_version}:api"
     testImplementation 'junit:junit:4.13.2'
 }
@@ -201,6 +203,7 @@ tasks.register('auditArtifacts') {
                     || it.startsWith('zone/moddev/mc/basepower/')
                     || it.startsWith('com/rwtema/extrautils2/') || it.startsWith('assets/extrautils2/')
                     || it.startsWith('mcjty/') || it.startsWith('assets/xnet/') || it.startsWith('assets/mcjtylib/')
+                    || it.startsWith('minetweaker/') || it.startsWith('stanhebben/zenscript/')
                     || it.startsWith('com/raoulvdberge/refinedstorage/') || it.startsWith('assets/refinedstorage/')
                     || it.startsWith('mcmultipart/') || it.startsWith('assets/mcmultipart/')
                     || it.startsWith('cyano/poweradvantage/') || it.startsWith('assets/harvestcraft/') })

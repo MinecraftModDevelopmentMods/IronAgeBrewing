@@ -14,6 +14,7 @@ import zone.moddev.mc.ironagebrewing.api.network.IronAgeBrewingNetwork;
 import zone.moddev.mc.ironagebrewing.api.surface.DrinkwareSurface;
 import zone.moddev.mc.ironagebrewing.init.BrewingRecipes;
 import zone.moddev.mc.ironagebrewing.init.WoodVariantHelper;
+import zone.moddev.mc.ironagebrewing.integration.crafttweaker.BrewingScripts;
 import zone.moddev.mc.ironagefurniture.api.LegacyFluidRegistration;
 import zone.moddev.mc.skysfurniturecore.api.storage.StorageBarrelTile;
 import zone.moddev.mc.skysfurniturecore.api.surface.SurfaceContentRegistry;
@@ -29,6 +30,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.Mod.EventHandler;
 import net.minecraftforge.fml.common.Mod.Instance;
@@ -105,6 +107,10 @@ public final class IronAgeBrewing {
 		PowerAdvantageFluidCompat.initialize();
 		FoudreBrewingRegistry.initRecipes();
 		PotStillDistillingRegistry.initRecipes();
+
+		if (Loader.isModLoaded("MineTweaker3")) {
+			BrewingScripts.register();
+		}
 	}
 
 	@EventHandler public void missingMappings(FMLMissingMappingsEvent event) {
