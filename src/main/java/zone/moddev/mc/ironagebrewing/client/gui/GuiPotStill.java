@@ -137,11 +137,13 @@ public class GuiPotStill extends GuiContainer {
 	private GuiButton fillBarrelButton;
 	private final MechanicalDial chargeDial = new MechanicalDial();
 	private final MechanicalDial distillDial = new MechanicalDial();
+	private final ContainerPotStill container;
 	private final MechanicalValveControl valveControl = new MechanicalValveControl();
 	private boolean confirmFlush;
 
 	public GuiPotStill(TileEntityPotStill potStill, InventoryPlayer playerInventory) {
 		super(new ContainerPotStill(playerInventory, potStill));
+		this.container = (ContainerPotStill)this.inventorySlots;
 		this.potStill = potStill;
 		this.playerInventory = playerInventory;
 		this.xSize = GUI_WIDTH;
@@ -213,7 +215,7 @@ public class GuiPotStill extends GuiContainer {
 		if (mouseButton == 0 && this.shouldDrawPipePanel()) {
 			this.positionValveControl();
 			FluidPortMode mode = this.valveControl.getClickedMode(mouseX, mouseY,
-				this.potStill.hasConnectedInlet(), this.potStill.hasConnectedOutlet(), this.potStill.isDistilling());
+				this.container.hasConnectedInlet(), this.container.hasConnectedOutlet(), this.potStill.isDistilling());
 
 			if (mode != null) {
 				this.confirmFlush = false;
@@ -337,7 +339,7 @@ public class GuiPotStill extends GuiContainer {
 		this.drawOuterPanel(this.getPipePanelOffsetX(), PIPE_PANEL_Y, PIPE_PANEL_WIDTH, PIPE_PANEL_HEIGHT);
 		this.positionValveControl();
 		this.valveControl.draw(this.fontRendererObj, this.potStill.getPortMode(),
-			this.potStill.hasConnectedInlet(), this.potStill.hasConnectedOutlet(), this.potStill.isDistilling());
+			this.container.hasConnectedInlet(), this.container.hasConnectedOutlet(), this.potStill.isDistilling());
 	}
 
 	private void positionValveControl() {
@@ -463,7 +465,7 @@ public class GuiPotStill extends GuiContainer {
 		} else if (this.shouldDrawPipePanel()) {
 			this.positionValveControl();
 			String valveTooltip = this.valveControl.getHoverText(mouseX, mouseY,
-				this.potStill.hasConnectedInlet(), this.potStill.hasConnectedOutlet(), this.potStill.isDistilling());
+				this.container.hasConnectedInlet(), this.container.hasConnectedOutlet(), this.potStill.isDistilling());
 
 			if (valveTooltip != null) {
 				tooltip.add(valveTooltip);
@@ -658,7 +660,7 @@ public class GuiPotStill extends GuiContainer {
 	}
 
 	private boolean shouldDrawPipePanel() {
-		return this.potStill.hasConnectedPipework();
+		return this.container.hasConnectedInlet() || this.container.hasConnectedOutlet();
 	}
 
 	private int getPipePanelOffsetX() {

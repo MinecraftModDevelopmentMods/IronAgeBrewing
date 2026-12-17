@@ -14,8 +14,9 @@ verified bytes locally. The build also verifies Extra Utilities 2 1.9.9
 (project 225561, file 2678371, override `-PextraUtilitiesJar=<path>`) for
 its pipe API. For XNet connectors the build uses XNet 1.5.0 and McJtyLib
 2.5.3. Supply the pinned files with `-PxnetJar=<path>` and
-`-PmcjtylibJar=<path>` to skip downloading them. These integrations and
-JEI are optional at runtime.
+`-PmcjtylibJar=<path>` to skip downloading them. Refined Storage 1.2.5
+and MCMultiPart 1.4.0 use `-PrefinedStorageJar=<path>` and
+`-PmcmultipartJar=<path>`. These integrations and JEI are optional at runtime.
 Brewing accepts the typed API from `basepower` or the original
 `poweradvantage` integration,
 including its legacy fallback. Use separate run directories for them.
@@ -43,6 +44,13 @@ each port. Keep the connector face towards the vessel enabled. On a
 powered controller, enable a **Fluid** channel with the source set to
 **EXT** and the destination set to **INS**. The controller transfers
 fluid directly between the open valves.
+
+With Refined Storage, attach an **Importer** to the outlet and an
+**Exporter** to the inlet. Switch both to **Fluids** and connect them
+to a powered network with fluid storage. Set the Exporter filter with
+a bottle from the same batch. **Compare NBT** includes age and
+distillation data. Closing an outlet stops the Importer, but fluid
+already stored in the network can still reach an open inlet.
 
 With Immersive Engineering 0.10-61, connect **Fluid Pipes** straight between
 the vessels. An unpressurised connection moves up to 50 mB per offer.

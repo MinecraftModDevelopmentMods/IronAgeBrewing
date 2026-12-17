@@ -4,12 +4,11 @@ import zone.moddev.mc.ironagebrewing.api.tile.TileEntityPotStill;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
-import net.minecraft.inventory.Container;
 import net.minecraft.inventory.IContainerListener;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 
-public class ContainerPotStill extends Container {
+public class ContainerPotStill extends ContainerBrewingVessel {
 	private static final int DISPLAY_PROGRESS_TOTAL = 100;
 	private static final int MAX_IN_PROGRESS_PERCENT = 99;
 	private static final int STILL_SLOT_COUNT = TileEntityPotStill.FUEL_SLOTS;
@@ -27,6 +26,7 @@ public class ContainerPotStill extends Container {
 	private int lastOutputAmount;
 
 	public ContainerPotStill(InventoryPlayer playerInventory, TileEntityPotStill potStill) {
+		super(potStill, potStill::hasConnectedInlet, potStill::hasConnectedOutlet);
 		this.potStill = potStill;
 		this.addStillSlots();
 		this.addPlayerInventory(playerInventory);
@@ -63,11 +63,6 @@ public class ContainerPotStill extends Container {
 		this.lastActive = this.potStill.isDistilling() ? 1 : 0;
 		this.lastInputAmount = this.potStill.getInputAmount();
 		this.lastOutputAmount = this.potStill.getOutputAmount();
-	}
-
-	@Override
-	public void updateProgressBar(int id, int data) {
-		this.potStill.setField(id, data);
 	}
 
 	@Override

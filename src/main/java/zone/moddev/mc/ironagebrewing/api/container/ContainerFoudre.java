@@ -4,12 +4,11 @@ import zone.moddev.mc.ironagebrewing.api.tile.TileEntityFoudre;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
-import net.minecraft.inventory.Container;
 import net.minecraft.inventory.IContainerListener;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 
-public class ContainerFoudre extends Container {
+public class ContainerFoudre extends ContainerBrewingVessel {
 	private static final int DISPLAY_PROGRESS_TOTAL = 100;
 	private static final int MAX_IN_PROGRESS_PERCENT = 99;
 	private static final int FOUDRE_SLOT_COUNT = TileEntityFoudre.INGREDIENT_SLOTS;
@@ -28,6 +27,7 @@ public class ContainerFoudre extends Container {
 	private int lastInfusionComplete;
 
 	public ContainerFoudre(InventoryPlayer playerInventory, TileEntityFoudre foudre) {
+		super(foudre, foudre::hasConnectedInlet, foudre::hasConnectedOutlet);
 		this.foudre = foudre;
 		this.addFoudreSlots();
 		this.addPlayerInventory(playerInventory);
@@ -87,11 +87,6 @@ public class ContainerFoudre extends Container {
 		this.lastAgeProgressTotal = ageProgressTotal;
 		this.lastSealed = this.foudre.isSealed() ? 1 : 0;
 		this.lastInfusionComplete = this.foudre.isInfusionComplete() ? 1 : 0;
-	}
-
-	@Override
-	public void updateProgressBar(int id, int data) {
-		this.foudre.setField(id, data);
 	}
 
 	@Override

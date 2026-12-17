@@ -143,11 +143,13 @@ public class GuiFoudre extends GuiContainer {
 	private GuiButton fillBarrelButton;
 	private final MechanicalDial fillDial = new MechanicalDial();
 	private final MechanicalDial processDial = new MechanicalDial();
+	private final ContainerFoudre container;
 	private final MechanicalValveControl valveControl = new MechanicalValveControl();
 	private boolean confirmFlush;
 
 	public GuiFoudre(TileEntityFoudre foudre, InventoryPlayer playerInventory) {
 		super(new ContainerFoudre(playerInventory, foudre));
+		this.container = (ContainerFoudre)this.inventorySlots;
 		this.foudre = foudre;
 		this.playerInventory = playerInventory;
 		this.xSize = GUI_WIDTH;
@@ -219,7 +221,7 @@ public class GuiFoudre extends GuiContainer {
 		if (mouseButton == 0 && this.shouldDrawPipePanel()) {
 			this.positionValveControl();
 			FluidPortMode mode = this.valveControl.getClickedMode(mouseX, mouseY,
-				this.foudre.hasConnectedInlet(), this.foudre.hasConnectedOutlet(), this.foudre.isSealed());
+				this.container.hasConnectedInlet(), this.container.hasConnectedOutlet(), this.foudre.isSealed());
 
 			if (mode != null) {
 				this.confirmFlush = false;
@@ -302,8 +304,8 @@ public class GuiFoudre extends GuiContainer {
 
 		this.drawOuterPanel(this.getPipePanelOffsetX(), PIPE_PANEL_Y, PIPE_PANEL_WIDTH, PIPE_PANEL_HEIGHT);
 		this.positionValveControl();
-		this.valveControl.draw(this.fontRendererObj, this.foudre.getPortMode(), this.foudre.hasConnectedInlet(),
-			this.foudre.hasConnectedOutlet(), this.foudre.isSealed());
+		this.valveControl.draw(this.fontRendererObj, this.foudre.getPortMode(), this.container.hasConnectedInlet(),
+			this.container.hasConnectedOutlet(), this.foudre.isSealed());
 	}
 
 	private void positionValveControl() {
@@ -337,8 +339,8 @@ public class GuiFoudre extends GuiContainer {
 				: "gui.ironagebrewing.tooltip.flush"));
 		} else if (this.shouldDrawPipePanel()) {
 			this.positionValveControl();
-			String valveTooltip = this.valveControl.getHoverText(mouseX, mouseY, this.foudre.hasConnectedInlet(),
-				this.foudre.hasConnectedOutlet(), this.foudre.isSealed());
+			String valveTooltip = this.valveControl.getHoverText(mouseX, mouseY, this.container.hasConnectedInlet(),
+				this.container.hasConnectedOutlet(), this.foudre.isSealed());
 
 			if (valveTooltip != null) {
 				tooltip.add(valveTooltip);
@@ -638,7 +640,7 @@ public class GuiFoudre extends GuiContainer {
 	}
 
 	private boolean shouldDrawPipePanel() {
-		return this.foudre.hasConnectedPipework();
+		return this.container.hasConnectedInlet() || this.container.hasConnectedOutlet();
 	}
 
 	private int getPipePanelOffsetX() {

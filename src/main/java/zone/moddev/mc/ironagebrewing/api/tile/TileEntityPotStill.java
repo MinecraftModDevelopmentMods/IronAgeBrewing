@@ -869,7 +869,7 @@ public class TileEntityPotStill extends TileEntity implements BrewingPort.Contro
 		FoudrePart part = inlet ? FoudrePart.BACK_LEFT : FoudrePart.BACK_RIGHT;
 		BlockPos portPos = PotStill.resolvePartPos(this.pos, state.getValue(PotStill.FACING), part, inlet);
 		EnumFacing face = PotStill.getPortFace(state.getValue(PotStill.FACING));
-		return FluidPortConnection.isConnected(this.world, portPos, face);
+		return FluidPortConnection.isConnected(this.world, portPos, face, inlet);
 	}
 
 	private int getFuelTicksAvailable() {

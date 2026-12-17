@@ -832,7 +832,7 @@ public class TileEntityFoudre extends StorageBarrelTile implements BrewingPort.C
 		FoudrePart part = inlet ? FoudrePart.BACK_LEFT : FoudrePart.BACK_RIGHT;
 		BlockPos portPos = Foudre.resolvePartPos(this.pos, state.getValue(Foudre.FACING), part, inlet);
 		EnumFacing face = Foudre.getPortFace(state.getValue(Foudre.FACING));
-		return FluidPortConnection.isConnected(this.world, portPos, face);
+		return FluidPortConnection.isConnected(this.world, portPos, face, inlet);
 	}
 
 	private boolean transferAdjacentBarrel(boolean barrelToFoudre, boolean doTransfer) {

@@ -4,6 +4,10 @@ import javax.annotation.Nullable;
 
 import zone.moddev.mc.ironagebrewing.api.PowerAdvantageFluidCompat;
 
+import com.raoulvdberge.refinedstorage.tile.TileBase;
+import com.raoulvdberge.refinedstorage.tile.TileExporter;
+import com.raoulvdberge.refinedstorage.tile.TileImporter;
+import com.raoulvdberge.refinedstorage.tile.config.IType;
 import com.rwtema.extrautils2.transfernodes.IPipe;
 import com.rwtema.extrautils2.transfernodes.TransferHelper;
 import com.rwtema.extrautils2.utils.CapGetter;
@@ -29,7 +33,7 @@ final class FluidPortConnection {
 
 	private FluidPortConnection() { }
 
-	static boolean isConnected(World world, BlockPos port, EnumFacing face) {
+	static boolean isConnected(World world, BlockPos port, EnumFacing face, boolean inlet) {
 		BlockPos adjacent = port.offset(face);
 		if (!world.isBlockLoaded(adjacent)) {
 			return false;
@@ -45,7 +49,23 @@ final class FluidPortConnection {
 			return true;
 		}
 
+		// RS keeps the filter mode on the server. The vessel container sends valve availability to the GUI.
+		if (!world.isRemote && Loader.isModLoaded("refinedstorage") && RefinedStorage.connects(pipe, pipeSide, inlet)) {
+			return true;
+		}
+
 		return Loader.isModLoaded("xnet") && XNet.connects(pipe, pipeSide);
+	}
+
+	// Importers pull from an outlet into the network. Exporters feed an inlet from the network.
+	private static final class RefinedStorage {
+		static boolean connects(@Nullable TileEntity tile, EnumFacing side, boolean inlet) {
+			if (!(inlet ? tile instanceof TileExporter : tile instanceof TileImporter)) {
+				return false;
+			}
+
+			return !tile.isInvalid() && ((TileBase)tile).getDirection() == side && ((IType)tile).getType() == IType.FLUIDS;
+		}
 	}
 
 	// XNet's controller pulls from the vessel directly. The connector has no fluid tank of its own.
