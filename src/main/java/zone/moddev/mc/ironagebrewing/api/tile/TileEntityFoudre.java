@@ -293,8 +293,7 @@ public class TileEntityFoudre extends StorageBarrelTile implements BrewingPort.C
 	}
 
 	public boolean canFillFromInletPort(@Nullable Fluid fluid) {
-		return !this.sealed && this.isInletOpen() && fluid != null
-			&& this.sealedFluidHandler.fill(new FluidStack(fluid, 1), false) > 0;
+		return this.isInletOpen() && super.canFill(null, fluid);
 	}
 
 	public int fillFromInletPort(@Nullable FluidStack resource, boolean doFill) {
@@ -302,8 +301,7 @@ public class TileEntityFoudre extends StorageBarrelTile implements BrewingPort.C
 	}
 
 	public boolean canDrainFromOutletPort(@Nullable Fluid fluid) {
-		return !this.sealed && this.isOutletOpen() && fluid != null
-			&& this.sealedFluidHandler.drain(new FluidStack(fluid, 1), false) != null;
+		return this.isOutletOpen() && super.canDrain(null, fluid);
 	}
 
 	@Nullable
