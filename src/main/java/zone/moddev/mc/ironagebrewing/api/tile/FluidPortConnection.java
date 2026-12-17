@@ -4,6 +4,10 @@ import javax.annotation.Nullable;
 
 import zone.moddev.mc.ironagebrewing.api.PowerAdvantageFluidCompat;
 
+import com.rwtema.extrautils2.transfernodes.IPipe;
+import com.rwtema.extrautils2.transfernodes.TransferHelper;
+import com.rwtema.extrautils2.utils.CapGetter;
+
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
@@ -14,6 +18,7 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.wrappers.FluidHandlerWrapper;
+import net.minecraftforge.fml.common.Loader;
 
 /** A valve faces out of the vessel. The pipe exposes the face pointing back towards it. */
 final class FluidPortConnection {
@@ -24,8 +29,26 @@ final class FluidPortConnection {
 
 	static boolean isConnected(World world, BlockPos port, EnumFacing face) {
 		BlockPos adjacent = port.offset(face);
-		return world.isBlockLoaded(adjacent) && (isTerminal(world, adjacent)
-			|| handler(world.getTileEntity(adjacent), face.getOpposite()) != null);
+		if (!world.isBlockLoaded(adjacent)) {
+			return false;
+		}
+
+		EnumFacing pipeSide = face.getOpposite();
+		if (isTerminal(world, adjacent) || handler(world.getTileEntity(adjacent), pipeSide) != null) {
+			return true;
+		}
+
+		return Loader.isModLoaded("extrautils2") && ExtraUtilities.connects(world, adjacent, pipeSide);
+	}
+
+	// Transfer Pipes expose the adjacent vessel's handler to a node. Offering fluid to
+	// that handler would send it back to the same port, so only use it for detection.
+	private static final class ExtraUtilities {
+		static boolean connects(World world, BlockPos pos, EnumFacing side) {
+			IPipe pipe = TransferHelper.getPipe(world, pos);
+			return pipe != null && pipe.canInput(world, pos, side)
+				&& pipe.hasCapability(world, pos, side, CapGetter.FluidHandler);
+		}
 	}
 
 	static int offer(World world, BlockPos port, EnumFacing face, FluidStack available) {

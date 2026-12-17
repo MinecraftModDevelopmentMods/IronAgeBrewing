@@ -10,9 +10,11 @@ Java 8. The build defaults to the active sibling IAF110 development JAR
 (`-PiafDeobfJar=<path>` overrides it). It verifies and maps the published
 basePower 1.10.2 JAR (CurseForge project 1780140, file 9408450) for its
 compile-only fluid API. Use `-PbasePowerJar=<path>` to supply those same
-verified bytes locally. The API and its mod are not bundled. JEI and
-Advantage are optional at runtime; IAF is required. Brewing accepts the
-typed API from `basepower` or the original `poweradvantage` integration,
+verified bytes locally. The build also verifies Extra Utilities 2 1.9.9
+(project 225561, file 2678371, override `-PextraUtilitiesJar=<path>`) for
+its pipe API. JEI, Advantage and Extra Utilities 2 are optional at runtime.
+Brewing accepts the typed API from `basepower` or the original
+`poweradvantage` integration,
 including its legacy fallback. Use separate run directories for them.
 
 For a direct transfer, place the vessels first. Connect the lower rear outlet
@@ -26,6 +28,12 @@ The outlet offers up to 1,000 mB every eight ticks and drains only the
 amount the receiver accepts. Pipes can also pull through the open outlet.
 Both vessels recognise Forge fluid capabilities and legacy fluid handlers
 on the adjacent block.
+
+With Extra Utilities 2, attach a **Transfer Node (Fluids)** to the source
+outlet and put the first **Transfer Pipe** in the node's block. Extend the
+pipe to the receiving inlet. The node collects fluid while the source is
+set to **Drain**. Once collected, it can still reach a receiver set to
+**Flood** even after you lock the source.
 
 With Immersive Engineering 0.10-61, connect **Fluid Pipes** straight between
 the vessels. An unpressurised connection moves up to 50 mB per offer.

@@ -104,28 +104,30 @@ def iafJar = providers.gradleProperty('iafDeobfJar').orElse(
     "../../IAF110/IronAgeFurniture/build/libs-dev/iron-age-furniture-${ironagefurniture_version}-deobf.jar")
 def coreJar = providers.gradleProperty('furnitureCoreDeobfJar').orElse(
     "../../SkysFurnitureCore110/SkysFurnitureCore/build/libs-dev/skys-furniture-core-${furniture_core_version}-deobf.jar")
-def basePowerOverride = providers.gradleProperty('basePowerJar')
-def basePowerFixture = configurations.create('basePowerFixture') {
-    canBeResolved = true
-    canBeConsumed = false
-    transitive = false
-}
-def basePowerJar = providers.provider {
-    basePowerOverride.isPresent() ? file(basePowerOverride.get()) : basePowerFixture.singleFile
-}
-def verifyBasePower = tasks.register('verifyBasePowerFixture') {
-    inputs.file basePowerJar
-    doLast {
-        def hash = java.security.MessageDigest.getInstance('SHA-256')
-            .digest(basePowerJar.get().bytes).encodeHex().toString()
-        if (!hash.equalsIgnoreCase(project.basepower_sha256.toString())) {
-            throw new GradleException("Unexpected basePower checksum: ${basePowerJar.get()}")
+def verifiedApi = { String name, String coordinate, String sha256 ->
+    def override = providers.gradleProperty("${name}Jar")
+    def fixture = configurations.detachedConfiguration(dependencies.create(coordinate))
+    fixture.transitive = false
+    def archive = providers.provider { override.isPresent() ? file(override.get()) : fixture.singleFile }
+    def verify = tasks.register("verify${name.capitalize()}Fixture") {
+        inputs.file archive
+        inputs.property('sha256', sha256)
+        doLast {
+            def hash = java.security.MessageDigest.getInstance('SHA-256')
+                .digest(archive.get().bytes).encodeHex().toString()
+            if (!hash.equalsIgnoreCase(sha256)) {
+                throw new GradleException("Unexpected ${name} checksum: ${archive.get()}")
+            }
         }
     }
+    files(archive).builtBy(verify)
 }
+
+def basePowerJar = verifiedApi('basePower', "curse.maven:basepower-${basepower_project_id}:${basepower_file_id}", basepower_sha256)
+def extraUtilitiesJar = verifiedApi('extraUtilities', "curse.maven:extra-utilities-${extrautils2_project_id}:${extrautils2_file_id}", extrautils2_sha256)
 def mappedBasePower = renamer.classes('mapBasePowerApi') {
-    dependsOn verifyBasePower
-    input.set(layout.file(basePowerJar))
+    dependsOn basePowerJar
+    input.set(layout.file(providers.provider { basePowerJar.singleFile }))
     map.from minecraft.dependency.toSrgFile
     libraries.setFrom(configurations.runtimeClasspath)
     reverse = true
@@ -137,8 +139,8 @@ dependencies {
     compileOnly files(iafJar.map { file(it) })
     compileOnly files(coreJar.map { file(it) })
     testImplementation files(iafJar.map { file(it) }, coreJar.map { file(it) })
-    add('basePowerFixture', "curse.maven:basepower-${basepower_project_id}:${basepower_file_id}")
     compileOnly files(mappedBasePower.flatMap { it.output }).builtBy(mappedBasePower)
+    compileOnly extraUtilitiesJar
     compileOnly "mezz.jei:jei_1.10.2:${project.jei_version}:api"
     testImplementation 'junit:junit:4.13.2'
 }
@@ -189,6 +191,7 @@ tasks.register('auditArtifacts') {
                 throw new GradleException('Brewing entry point or metadata missing')
             if (names.any { it.startsWith('zone/moddev/mc/ironagefurniture/')
                     || it.startsWith('zone/moddev/mc/basepower/')
+                    || it.startsWith('com/rwtema/extrautils2/') || it.startsWith('assets/extrautils2/')
                     || it.startsWith('cyano/poweradvantage/') || it.startsWith('assets/harvestcraft/') })
                 throw new GradleException('Optional/parent dependency bundled in brewing JAR')
             runtime.entries().findAll { it.name.endsWith('.class') }.each { entry ->
