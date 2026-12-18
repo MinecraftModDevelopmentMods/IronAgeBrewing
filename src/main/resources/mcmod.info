@@ -6,6 +6,8 @@
     "version": "${version}",
     "mcversion": "${mcversion}",
     "authorList": ["SkyBlade1978", "FoxNekitsune"],
-    "dependencies": ["ironagefurniture"]
+    "license": "LGPL-2.1",
+    "url": "https://github.com/MinecraftModDevelopmentMods/IronAgeBrewing",
+    "dependencies": ["skysfurniturecore", "ironagefurniture"]
   }
 ]

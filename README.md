@@ -1,13 +1,28 @@
-# Iron Age Brewing (unreleased prototype)
+# Iron Age Brewing
 
-This private prototype extracts brewing, distilling, and drinkware from the
-unreleased Iron Age Furniture 1.0 donor. It requires the Iron Age Furniture
-`0.5.0.110021` Phase 5 API candidate for Minecraft 1.10.2 Forge. No public
-release or CurseForge project exists yet.
+Iron Age Brewing adds foudres, pot stills, drinks and glassware to Iron Age
+Furniture. For Brewing `0.1.1.110021` on Minecraft 1.10.2 Forge, install both
+of these dependencies on the client and the server.
 
-Build with Java 17 and the checked-in Gradle wrapper. Forge classes target
-Java 8. The build defaults to the active sibling IAF110 development JAR
-(`-PiafDeobfJar=<path>` overrides it). It verifies and maps the published
+- [Iron Age Furniture](https://www.curseforge.com/minecraft/mc-mods/ironagefurniture/files) — any `0.5.x.110021` release
+- [Sky's Furniture Core 0.1.0.110021](https://www.curseforge.com/minecraft/mc-mods/skysfurniturecore/files/10394577)
+
+Brewing `0.1.0.110021` requires Furniture `0.5.0.110021` exactly. If you use
+that build, update Brewing before installing a newer Furniture patch.
+
+## Building from source
+
+Run `gradlew clean verifyReleaseCandidate` with Java 17. The Gradle wrapper
+builds Java 8 bytecode and verifies the published Furniture and Core JARs
+from MMD Maven against the SHA-256 values in `gradle.properties`. Furniture
+`0.5.0.110021` is the compile target so the code still works with the oldest
+supported Furniture release. Core publishes a separate development JAR.
+The file to install is `build/libs/iron-age-brewing-0.1.1.110021.jar`.
+
+For joint development, Furniture's Eclipse setup supplies `-PiafDeobfJar`
+and `-PfurnitureCoreDeobfJar`. The release check rejects these overrides.
+
+The build verifies and maps the published
 basePower 1.10.2 JAR (CurseForge project 1780140, file 9408450) for its
 compile-only fluid API. Use `-PbasePowerJar=<path>` to supply those same
 verified bytes locally. The build also verifies Extra Utilities 2 1.9.9
@@ -110,8 +125,7 @@ distillation data when it sends a drink onwards. Brewing blocks tagged
 fluids at a directly attached pump and allows plain fluids such as sugar
 wash. It cannot detect a pump or a tank further along the line.
 
-The public runtime, sources and Javadoc artifacts are produced by
-`gradlew check build javadoc auditArtifacts`. A disposable local-server
+The build also produces separate sources and Javadoc archives. A local test
 client can use `-PjoinLocalServer=true`; no server URL is used by default.
 
 The foudre, pot still, drinkware, fluids, recipes and JEI views live here.

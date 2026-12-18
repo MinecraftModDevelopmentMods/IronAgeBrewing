@@ -1,3 +1,4 @@
+import java.security.MessageDigest
 import org.gradle.jvm.toolchain.JvmVendorSpec
 
 plugins {
@@ -34,9 +35,9 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs.addAll(['-proc:none', '-Xmaxerrs', '1000'])
 }
 tasks.withType(Javadoc).configureEach {
-    failOnError = false
     options.encoding = 'UTF-8'
     options.addStringOption('Xdoclint:none', '-quiet')
+    options.addBooleanOption('notimestamp', true)
 }
 tasks.withType(Test).configureEach {
     // Forge's global fluid/registry singletons cannot be reset between classes.
@@ -91,6 +92,13 @@ repositories {
     maven fg.minecraftLibsMaven
     mavenCentral()
     exclusiveContent {
+        forRepository { maven { url = 'https://maven.moddev.zone/releases' } }
+        filter {
+            includeModule('zone.moddev.mc', 'iron-age-furniture')
+            includeModule('zone.moddev.mc', 'skys-furniture-core')
+        }
+    }
+    exclusiveContent {
         forRepository { maven { url = 'https://maven.blamejared.com/' } }
         filter { includeGroup('mezz.jei') }
     }
@@ -100,10 +108,6 @@ repositories {
     }
 }
 
-def iafJar = providers.gradleProperty('iafDeobfJar').orElse(
-    "../../IAF110/IronAgeFurniture/build/libs-dev/iron-age-furniture-${ironagefurniture_version}-deobf.jar")
-def coreJar = providers.gradleProperty('furnitureCoreDeobfJar').orElse(
-    "../../SkysFurnitureCore110/SkysFurnitureCore/build/libs-dev/skys-furniture-core-${furniture_core_version}-deobf.jar")
 def verifiedApi = { String name, String coordinate, String sha256 ->
     def override = providers.gradleProperty("${name}Jar")
     def fixture = configurations.detachedConfiguration(dependencies.create(coordinate))
@@ -113,7 +117,7 @@ def verifiedApi = { String name, String coordinate, String sha256 ->
         inputs.file archive
         inputs.property('sha256', sha256)
         doLast {
-            def hash = java.security.MessageDigest.getInstance('SHA-256')
+            def hash = MessageDigest.getInstance('SHA-256')
                 .digest(archive.get().bytes).encodeHex().toString()
             if (!hash.equalsIgnoreCase(sha256)) {
                 throw new GradleException("Unexpected ${name} checksum: ${archive.get()}")
@@ -122,6 +126,27 @@ def verifiedApi = { String name, String coordinate, String sha256 ->
     }
     files(archive).builtBy(verify)
 }
+
+// Furniture publishes the player JAR. Reverse its SRG mappings for compilation,
+// resolving inherited methods against the matching, still-obfuscated Core classes.
+def coreCoordinate = "zone.moddev.mc:skys-furniture-core:${furniture_core_version}"
+def coreRuntime = verifiedApi('coreRuntime', coreCoordinate, furniture_core_sha256)
+def coreDevelopment = verifiedApi('coreDevelopment', "${coreCoordinate}:deobf", furniture_core_deobf_sha256)
+def iafRuntime = verifiedApi('iafRuntime', "zone.moddev.mc:iron-age-furniture:${ironagefurniture_version}", ironagefurniture_sha256)
+def mappedFurniture = renamer.classes('mapFurnitureApi') {
+    dependsOn iafRuntime, coreRuntime
+    input.set(layout.file(providers.provider { iafRuntime.singleFile }))
+    map.from minecraft.dependency.toSrgFile
+    libraries.setFrom(configurations.runtimeClasspath, coreRuntime)
+    reverse = true
+    output.set(layout.buildDirectory.file("furniture-api/iron-age-furniture-${ironagefurniture_version}-deobf.jar"))
+}
+
+// The shared Eclipse launcher passes both development JARs explicitly.
+def iafOverride = providers.gradleProperty('iafDeobfJar')
+def coreOverride = providers.gradleProperty('furnitureCoreDeobfJar')
+def iafJar = iafOverride.isPresent() ? files(iafOverride) : files(mappedFurniture.flatMap { it.output }).builtBy(mappedFurniture)
+def coreJar = coreOverride.isPresent() ? files(coreOverride) : coreDevelopment
 
 def basePowerJar = verifiedApi('basePower', "curse.maven:basepower-${basepower_project_id}:${basepower_file_id}", basepower_sha256)
 def extraUtilitiesJar = verifiedApi('extraUtilities', "curse.maven:extra-utilities-${extrautils2_project_id}:${extrautils2_file_id}", extrautils2_sha256)
@@ -141,9 +166,9 @@ def mappedBasePower = renamer.classes('mapBasePowerApi') {
 
 dependencies {
     implementation minecraft.dependency("net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}")
-    compileOnly files(iafJar.map { file(it) })
-    compileOnly files(coreJar.map { file(it) })
-    testImplementation files(iafJar.map { file(it) }, coreJar.map { file(it) })
+    compileOnly iafJar
+    compileOnly coreJar
+    testImplementation files(iafJar, coreJar)
     compileOnly files(mappedBasePower.flatMap { it.output }).builtBy(mappedBasePower)
     compileOnly extraUtilitiesJar
     compileOnly xnetJar
@@ -162,6 +187,7 @@ tasks.named('processResources', ProcessResources) {
 tasks.named('jar', Jar) {
     archiveClassifier = 'deobf'
     destinationDirectory = layout.buildDirectory.dir('libs-dev')
+    from('LICENSE.md')
     manifest { attributes('Implementation-Title': project.mod_name,
             'Implementation-Version': project.version,
             'Maven-Artifact': "${project.group}:${project.mod_archive_name}:${project.version}") }
@@ -173,10 +199,14 @@ renamer.classes(tasks.named('jar', Jar)) {
     output = layout.buildDirectory.file("libs/${project.mod_archive_name}-${project.version}.jar")
 }
 
+tasks.named('assemble') { dependsOn tasks.named('renameJar') }
+
 tasks.register('verifyDevelopmentDependencies') {
+    dependsOn iafJar, coreJar
     doLast {
-        if (!file(iafJar.get()).isFile()) throw new GradleException('Build IAF deobf JAR or pass -PiafDeobfJar')
-        if (!file(coreJar.get()).isFile()) throw new GradleException('Build Furniture Core or pass -PfurnitureCoreDeobfJar')
+        if (!iafJar.singleFile.isFile() || !coreJar.singleFile.isFile()) {
+            throw new GradleException('Missing Furniture or Core development JAR')
+        }
     }
 }
 tasks.named('compileJava').configure { dependsOn tasks.named('verifyDevelopmentDependencies') }
@@ -196,28 +226,57 @@ tasks.register('auditArtifacts') {
             "${project.mod_archive_name}-${project.mod_version}.jar"))
         try {
             Set<String> names = runtime.entries().collect { it.name } as Set
-            if (!names.contains('zone/moddev/mc/ironagebrewing/IronAgeBrewing.class')
-                    || !names.contains('mcmod.info'))
-                throw new GradleException('Brewing entry point or metadata missing')
-            if (names.any { it.startsWith('zone/moddev/mc/ironagefurniture/')
-                    || it.startsWith('zone/moddev/mc/basepower/')
-                    || it.startsWith('com/rwtema/extrautils2/') || it.startsWith('assets/extrautils2/')
-                    || it.startsWith('mcjty/') || it.startsWith('assets/xnet/') || it.startsWith('assets/mcjtylib/')
-                    || it.startsWith('minetweaker/') || it.startsWith('stanhebben/zenscript/')
-                    || it.startsWith('com/raoulvdberge/refinedstorage/') || it.startsWith('assets/refinedstorage/')
-                    || it.startsWith('mcmultipart/') || it.startsWith('assets/mcmultipart/')
-                    || it.startsWith('cyano/poweradvantage/') || it.startsWith('assets/harvestcraft/') })
-                throw new GradleException('Optional/parent dependency bundled in brewing JAR')
+            String mainClass = 'zone/moddev/mc/ironagebrewing/IronAgeBrewing.class'
+            if (!names.containsAll([mainClass, 'mcmod.info', 'LICENSE.md', 'META-INF/MANIFEST.MF'])) {
+                throw new GradleException('Brewing entry point, licence or metadata missing')
+            }
+            def unexpected = names.findAll { String path ->
+                path.endsWith('.jar') || path.endsWith('.java') ||
+                    (path.endsWith('.class') && !path.startsWith('zone/moddev/mc/ironagebrewing/')) ||
+                    (path.startsWith('assets/') && !path.endsWith('/') && !path.startsWith('assets/ironagebrewing/'))
+            }
+            if (unexpected) {
+                throw new GradleException("Unexpected files in Brewing runtime: ${unexpected.take(5)}")
+            }
+            def metadata = runtime.getInputStream(runtime.getEntry('mcmod.info')).withCloseable {
+                new groovy.json.JsonSlurper().parse(it, 'UTF-8').first()
+            }
+            def dependencies = [skysfurniturecore: "[${project.furniture_core_version}]",
+                                ironagefurniture: project.ironagefurniture_version_range]
+            if (metadata.modid != project.mod_id || metadata.version != project.mod_version ||
+                    metadata.mcversion != project.minecraft_version || metadata.license != project.mod_license ||
+                    metadata.dependencies != dependencies.keySet().toList()) {
+                throw new GradleException('Packaged Brewing metadata does not match gradle.properties')
+            }
+            String forgeRequirements = dependencies.collect { id, range ->
+                "required-after:${id}@${range}"
+            }.join(';')
+            String entryPoint = runtime.getInputStream(runtime.getEntry(mainClass)).withCloseable {
+                new String(it.bytes, 'ISO-8859-1')
+            }
+            if (!entryPoint.contains(forgeRequirements)) {
+                throw new GradleException("Expected Forge dependencies: ${forgeRequirements}")
+            }
             runtime.entries().findAll { it.name.endsWith('.class') }.each { entry ->
                 byte[] bytes = runtime.getInputStream(entry).withCloseable { it.readNBytes(8) }
                 int major = ((bytes[6] & 0xFF) << 8) | (bytes[7] & 0xFF)
                 if (major != 52) throw new GradleException("Non-Java-8 class: ${entry.name}")
             }
         } finally { runtime.close() }
-        new groovy.json.JsonSlurper().parse(file('src/main/resources/mcmod.info'))
         fileTree('src/main/resources').matching { include '**/*.json' }.each {
             new groovy.json.JsonSlurper().parse(it)
         }
     }
 }
 tasks.named('check').configure { dependsOn tasks.named('auditArtifacts') }
+
+tasks.register('verifyReleaseCandidate') {
+    group = 'verification'
+    description = 'Requires an audited production build against the published Furniture and Core artifacts.'
+    dependsOn tasks.named('check'), tasks.named('build')
+    doLast {
+        if (iafOverride.isPresent() || coreOverride.isPresent()) {
+            throw new GradleException('Remove iafDeobfJar and furnitureCoreDeobfJar before preparing a release')
+        }
+    }
+}

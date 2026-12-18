@@ -44,11 +44,12 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 
 @Mod(modid = IronAgeBrewing.MODID, name = "Iron Age Brewing", version = IronAgeBrewing.VERSION,
 	guiFactory = "zone.moddev.mc.ironagebrewing.client.config.BrewingGuiFactory",
-	dependencies = "required-after:ironagefurniture@[0.5.0.110021,0.6)", acceptedMinecraftVersions = "[1.10.2]")
+	dependencies = "required-after:skysfurniturecore@[0.1.0.110021];required-after:ironagefurniture@[0.5.0.110021,0.6)",
+	acceptedMinecraftVersions = "[1.10.2]")
 public final class IronAgeBrewing {
 
 	public static final String MODID = "ironagebrewing";
-	public static final String VERSION = "0.1.0.110021";
+	public static final String VERSION = "0.1.1.110021";
 	public static final int GUI_FOUDRE = 0;
 	public static final int GUI_FOUDRE_LABEL = 1;
 	public static final int GUI_POT_STILL = 2;
