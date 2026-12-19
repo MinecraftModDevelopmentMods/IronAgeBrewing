@@ -2,6 +2,7 @@ package zone.moddev.mc.ironagebrewing.api;
 
 import java.text.DecimalFormat;
 import java.util.List;
+
 import javax.annotation.Nullable;
 
 import zone.moddev.mc.ironagebrewing.IronAgeBrewingConfiguration;
@@ -17,12 +18,13 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.templates.FluidHandlerItemStackSimple;
 
-/** Shared Strength, nourishment, and appraisal rules for every serving vessel. */
+/** Strength, nourishment and sale value depend on the drink and the amount poured. */
 public final class DrinkProperties {
 
 	public static final String VALUE_PER_BUCKET_TAG = "ProductionValuePerBucket";
-	private static final int VALUE_SCALE = 1000;
+	public static final int VALUE_SCALE = 1000;
 	private static final int BUCKET_VOLUME = 1000;
 	private static final DecimalFormat SERVING_FORMAT = new DecimalFormat("0.##");
 	private static final int[] AGE_VALUE_PERCENT = {100, 125, 175, 250, 400, 700};
@@ -59,8 +61,9 @@ public final class DrinkProperties {
 		if (nourishment > 0) {
 			tooltip.add(TextFormatting.GRAY + "Nourishment: " + nourishment);
 		}
+
 		int units = getValueUnits(fluid, amount);
-		if (units > 0) {
+		if (units > 0 && IronAgeBrewingConfiguration.ENABLE_INNKEEPERS && hasMarketValue(fluid)) {
 			tooltip.add(TextFormatting.GOLD + "Innkeeper value: " + formatValue(units));
 		}
 	}
@@ -201,10 +204,26 @@ public final class DrinkProperties {
 		return fluid != null ? fluid : StorageBarrelTile.getFluidFromItemStack(stack);
 	}
 
+	private static boolean hasMarketValue(FluidStack fluid) {
+		return FoudreBrewingRegistry.isDrinkable(fluid) && (FoudreBrewingRegistry.getRegisteredFluids().contains(fluid.getFluid())
+			|| PotStillDistillingRegistry.isSpirit(fluid) || BrewingContributionRegistry.findDrink(fluid.getFluid()) != null);
+	}
+
 	public static boolean isAppraisable(ItemStack stack) {
-		FluidStack fluid = getContainedFluid(stack);
-		return fluid != null && FoudreBrewingRegistry.isDrinkable(fluid)
-			&& (stack.getItem() instanceof ItemFluidBottle || stack.getItem() instanceof ItemDrinkware);
+		if (stack == null || stack.stackSize <= 0) return false;
+
+		int capacity;
+
+		if (stack.getItem() instanceof ItemFluidBottle) {
+			capacity = ItemFluidBottle.CAPACITY;
+		} else if (stack.getItem() instanceof ItemDrinkware) {
+			capacity = ((ItemDrinkware)stack.getItem()).getCapacity(stack);
+		} else {
+			return false;
+		}
+
+		FluidStack fluid = DrinkContainerHelper.getFluid(stack);
+		return fluid != null && fluid.amount > 0 && fluid.amount <= capacity && hasMarketValue(fluid);
 	}
 
 	public static int getStackValueUnits(ItemStack stack) {
@@ -217,14 +236,18 @@ public final class DrinkProperties {
 	@Nullable
 	public static ItemStack createEmptyReturn(ItemStack filled) {
 		if (filled == null || filled.stackSize <= 0) return null;
-		ItemStack empty;
-		if (filled.getItem() instanceof ItemFluidBottle) {
-			empty = new ItemStack(Items.GLASS_BOTTLE, filled.stackSize);
-		} else if (filled.getItem() instanceof ItemDrinkware) {
-			empty = new ItemStack(filled.getItem(), filled.stackSize, filled.getMetadata());
-		} else {
-			return null;
+		if (filled.getItem() instanceof ItemFluidBottle) return new ItemStack(Items.GLASS_BOTTLE, filled.stackSize);
+		if (!(filled.getItem() instanceof ItemDrinkware)) return null;
+
+		// Keep the vessel's finish, custom name and any tags unrelated to the drink.
+		ItemStack empty = filled.copy();
+
+		if (empty.hasTagCompound()) {
+			empty.getTagCompound().removeTag(FluidHandlerItemStackSimple.FLUID_NBT_KEY);
+			DrinkContainerHelper.setContainerLabel(empty, null);
+			if (empty.hasTagCompound() && empty.getTagCompound().hasNoTags()) empty.setTagCompound(null);
 		}
+
 		return empty;
 	}
 

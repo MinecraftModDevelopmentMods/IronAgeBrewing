@@ -20,5 +20,7 @@ public final class IronAgeBrewingNetwork {
 		channel.registerMessage(PotStillBarrelTransferMessage.Handler.class, PotStillBarrelTransferMessage.class, 6, Side.SERVER);
 		channel.registerMessage(FoudrePortModeMessage.Handler.class, FoudrePortModeMessage.class, 7, Side.SERVER);
 		channel.registerMessage(PotStillPortModeMessage.Handler.class, PotStillPortModeMessage.class, 8, Side.SERVER);
+		channel.registerMessage(InnSignTextMessage.Handler.class, InnSignTextMessage.class, 9, Side.SERVER);
+		channel.registerMessage(InnkeeperMessage.Handler.class, InnkeeperMessage.class, 10, Side.CLIENT);
 	}
 }

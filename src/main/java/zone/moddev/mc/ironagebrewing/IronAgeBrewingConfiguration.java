@@ -8,6 +8,12 @@ import net.minecraftforge.common.config.Configuration;
 public final class IronAgeBrewingConfiguration {
 	private static Configuration configuration;
 
+	public static boolean ENABLE_INNKEEPERS = true;
+	public static boolean INTEGRATION_MCA = true;
+	public static int INN_RADIUS_HORIZONTAL = 16;
+	public static int INN_RADIUS_VERTICAL = 8;
+	public static int INNKEEPER_DAILY_PURSE = 32;
+
 	public static boolean ENABLE_DRINK_EFFECTS = true;
 	public static int DRINK_EFFECT_RECOVERY_TICKS = 1200;
 	public static int DRINK_VALUE_PERCENT = 100;
@@ -33,6 +39,19 @@ public final class IronAgeBrewingConfiguration {
 			"Enable the effects of consuming alcoholic drinks.", "config.ironagebrewing.enable_drink_effects");
 		DRINK_EFFECT_RECOVERY_TICKS = configuration.getInt("recoveryTicks", "drink_effects", 1200, 1, Integer.MAX_VALUE,
 			"Ticks between recovery steps for drink effects; 20 ticks is one second.", "config.ironagebrewing.recovery_ticks");
+
+		ENABLE_INNKEEPERS = configuration.getBoolean("enableInnkeepers", "inns", true,
+			"Allow inn owners to appoint villagers and trade drinks. Signs remain usable as decorations.",
+			"config.ironagebrewing.enable_innkeepers");
+		INTEGRATION_MCA = configuration.getBoolean("minecraftComesAlive", "inns", true,
+			"Allow adult Minecraft Comes Alive villagers to work as innkeepers.",
+			"config.ironagebrewing.inn_mca");
+		INN_RADIUS_HORIZONTAL = configuration.getInt("horizontalRadius", "inns", 16, 4, 64,
+			"How far the inn extends horizontally from its sign, in blocks.", "config.ironagebrewing.inn_width");
+		INN_RADIUS_VERTICAL = configuration.getInt("verticalRadius", "inns", 8, 2, 32,
+			"How far the inn extends above and below its sign, in blocks.", "config.ironagebrewing.inn_height");
+		INNKEEPER_DAILY_PURSE = configuration.getInt("dailyPurse", "inns", 32, 1, 256,
+			"Emeralds an inn can spend on drinks per Minecraft day.", "config.ironagebrewing.inn_purse");
 
 		INTEGRATION_BIOMESOPLENTY = configuration.getBoolean("biomesOPlenty", "wood_integrations", true,
 			"Enable Biomes O' Plenty wood variants when that mod is installed.", "config.ironagebrewing.biomes_o_plenty");

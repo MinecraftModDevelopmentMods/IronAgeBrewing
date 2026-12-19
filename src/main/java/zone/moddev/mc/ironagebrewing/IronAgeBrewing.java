@@ -3,7 +3,9 @@ package zone.moddev.mc.ironagebrewing;
 import zone.moddev.mc.ironagebrewing.api.BarrelFluidCompat;
 import zone.moddev.mc.ironagebrewing.api.DrinkDisplayHelper;
 import zone.moddev.mc.ironagebrewing.api.Blocks.Foudre;
+import zone.moddev.mc.ironagebrewing.api.Blocks.HangingInnSign;
 import zone.moddev.mc.ironagebrewing.api.Blocks.PotStill;
+import zone.moddev.mc.ironagebrewing.api.InnkeeperManager;
 import zone.moddev.mc.ironagebrewing.api.FoudreBrewingRegistry;
 import zone.moddev.mc.ironagebrewing.api.Items.ItemBlockPotStill;
 import zone.moddev.mc.ironagebrewing.api.Items.ItemDrinkware;
@@ -12,6 +14,7 @@ import zone.moddev.mc.ironagebrewing.api.PotStillDistillingRegistry;
 import zone.moddev.mc.ironagebrewing.api.PowerAdvantageFluidCompat;
 import zone.moddev.mc.ironagebrewing.api.network.IronAgeBrewingNetwork;
 import zone.moddev.mc.ironagebrewing.api.surface.DrinkwareSurface;
+import zone.moddev.mc.ironagebrewing.init.BiomeBrewingIngredients;
 import zone.moddev.mc.ironagebrewing.init.BrewingRecipes;
 import zone.moddev.mc.ironagebrewing.init.WoodVariantHelper;
 import zone.moddev.mc.ironagebrewing.integration.crafttweaker.BrewingScripts;
@@ -49,10 +52,12 @@ import net.minecraftforge.fml.common.registry.GameRegistry;
 public final class IronAgeBrewing {
 
 	public static final String MODID = "ironagebrewing";
-	public static final String VERSION = "0.1.1.110021";
+	public static final String VERSION = "0.1.2.110021";
 	public static final int GUI_FOUDRE = 0;
 	public static final int GUI_FOUDRE_LABEL = 1;
 	public static final int GUI_POT_STILL = 2;
+	public static final int GUI_INN_SIGN = 3;
+	public static final int GUI_INNKEEPER = 4;
 
 	@Instance(MODID) public static IronAgeBrewing instance;
 	@SidedProxy(clientSide = "zone.moddev.mc.ironagebrewing.client.ClientProxy",
@@ -72,6 +77,7 @@ public final class IronAgeBrewing {
 
 	@EventHandler public void preInit(FMLPreInitializationEvent event) {
 		IronAgeBrewingConfiguration.load(event.getSuggestedConfigurationFile());
+		InnkeeperManager.registerProfession();
 
 		FluidVesselInteractions.register(new FluidVesselInteractions.Handler() {
 			@Override public boolean accepts(net.minecraft.item.ItemStack stack) {
@@ -96,6 +102,16 @@ public final class IronAgeBrewing {
 
 	@EventHandler public void init(FMLInitializationEvent event) {
 		BrewingRecipes.register();
+		InnkeeperManager.init();
+
+		if (Loader.isModLoaded("BiomesOPlenty")) {
+			BiomeBrewingIngredients.registerBiomesOPlenty();
+		}
+
+		if (Loader.isModLoaded("natura")) {
+			BiomeBrewingIngredients.registerNatura();
+		}
+
 		SurfaceContentRegistry.register(ItemObjectHolder.drinkware,
 			stack -> new SurfaceContentRegistry.Descriptor(Category.DRINKWARE, 0.26D, 0.5D));
 		SurfaceInteractionRegistry.register(ItemObjectHolder.drinkware, new DrinkwareSurface());
@@ -154,6 +170,9 @@ public final class IronAgeBrewing {
 	}
 
 	private static void registerBlocks() {
+		BlockObjectHolder.hanging_inn_sign = new HangingInnSign();
+		registerBlock(BlockObjectHolder.hanging_inn_sign, "hanging_inn_sign", true, false);
+
 		for (String wood : WoodVariantHelper.getEnabledWoodSuffixes()) {
 			String foudreName = "foudre_wood_ironage_" + wood;
 			Foudre lower = new Foudre(Material.WOOD, foudreName, 10F, 1.5F, false);

@@ -6,6 +6,7 @@ import java.util.Map;
 
 import zone.moddev.mc.ironagebrewing.api.tile.TileEntityFoudre;
 import zone.moddev.mc.ironagebrewing.api.tile.TileEntityFoudrePort;
+import zone.moddev.mc.ironagebrewing.api.tile.TileEntityHangingInnSign;
 import zone.moddev.mc.ironagebrewing.api.tile.TileEntityPotStill;
 import zone.moddev.mc.ironagebrewing.api.tile.TileEntityPotStillPort;
 
@@ -33,6 +34,7 @@ public final class DonorBrewingMigration {
 
 	private static Map<String, String> makeIds() {
 		Map<String, String> ids = new LinkedHashMap<String, String>();
+		ids.put(OLD + "hanging_inn_sign", NEW + "hanging_inn_sign");
 		ids.put(OLD + "drinkware", NEW + "drinkware");
 		ids.put(OLD + "fluid_bottle", NEW + "fluid_bottle");
 		for (String wood : WOODS) {
@@ -49,6 +51,7 @@ public final class DonorBrewingMigration {
 
 	/** Register read aliases first, then the new IDs so fresh saves write the new IDs. */
 	public static void registerTileEntities() {
+		registerTile(TileEntityHangingInnSign.class, "hanging_inn_sign");
 		registerTile(TileEntityFoudre.class, "foudre_wood_ironage");
 		registerTile(TileEntityFoudrePort.class, "foudre_wood_ironage_port");
 		registerTile(TileEntityPotStill.class, "pot_still_wood_ironage");

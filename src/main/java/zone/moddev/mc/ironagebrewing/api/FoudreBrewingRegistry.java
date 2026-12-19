@@ -27,7 +27,6 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.oredict.OreDictionary;
 
 public final class FoudreBrewingRegistry {
@@ -1196,11 +1195,6 @@ public final class FoudreBrewingRegistry {
 			recipeRequirements));
 	}
 
-	private static void addOptionalRecipe(String id, String displayName, Fluid output, String registryName, int meta,
-			int count, int brewTime) {
-		addRecipe(id, displayName, output, brewTime, optionalRequirement(registryName, meta, count));
-	}
-
 	private static IngredientRequirement requirement(ItemStack ingredient, int count) {
 		return new IngredientRequirement(ingredient, count);
 	}
@@ -1219,35 +1213,6 @@ public final class FoudreBrewingRegistry {
 			}
 		}
 		return result;
-	}
-
-	private static void addOptionalIngredient(List<ItemStack> ingredients, String registryName, int meta) {
-		if (ingredients == null) {
-			return;
-		}
-
-		Item item = Item.getByNameOrId(registryName);
-		if (item == null) {
-			return;
-		}
-
-		ItemStack candidate = new ItemStack(item, 1, meta);
-		for (ItemStack ingredient : ingredients) {
-			if (ingredient.getItem() == item && ingredient.getItemDamage() == meta) {
-				return;
-			}
-		}
-		ingredients.add(candidate);
-	}
-
-	private static IngredientRequirement optionalRequirement(String registryName, int meta, int count) {
-		Item item = Item.getByNameOrId(registryName);
-
-		if (item != null) {
-			return requirement(new ItemStack(item, 1, meta), count);
-		}
-
-		return null;
 	}
 
 	private static int blendColor(int first, int second, float secondWeight) {

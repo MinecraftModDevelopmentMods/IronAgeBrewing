@@ -12,7 +12,8 @@ import org.junit.Test;
 public class DonorBrewingMigrationTest {
 	@Test public void onlyUnreleasedBrewingIdentitiesMoveToAddon() {
 		Map<String, String> ids = DonorBrewingMigration.ids();
-		assertEquals(26, ids.size());
+		assertEquals(27, ids.size());
+		assertEquals("ironagebrewing:hanging_inn_sign", ids.get("ironagefurniture:hanging_inn_sign"));
 		assertEquals(ids.size(), new HashSet<String>(ids.values()).size());
 		assertEquals("ironagebrewing:drinkware", ids.get("ironagefurniture:drinkware"));
 		assertEquals("ironagebrewing:fluid_bottle", ids.get("ironagefurniture:fluid_bottle"));

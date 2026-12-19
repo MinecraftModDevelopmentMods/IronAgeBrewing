@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "ironagebrewing:hanging_inn_sign" },
+    "facing=east": { "model": "ironagebrewing:hanging_inn_sign", "y": 90, "uvlock": true },
+    "facing=south": { "model": "ironagebrewing:hanging_inn_sign", "y": 180, "uvlock": true },
+    "facing=west": { "model": "ironagebrewing:hanging_inn_sign", "y": 270, "uvlock": true }
+  }
+}

@@ -1,7 +1,7 @@
 # Iron Age Brewing
 
 Iron Age Brewing adds foudres, pot stills, drinks and glassware to Iron Age
-Furniture. For Brewing `0.1.1.110021` on Minecraft 1.10.2 Forge, install both
+Furniture. For Brewing `0.1.2.110021` on Minecraft 1.10.2 Forge, install both
 of these dependencies on the client and the server.
 
 - [Iron Age Furniture](https://www.curseforge.com/minecraft/mc-mods/ironagefurniture/files) — any `0.5.x.110021` release
@@ -10,6 +10,62 @@ of these dependencies on the client and the server.
 Brewing `0.1.0.110021` requires Furniture `0.5.0.110021` exactly. If you use
 that build, update Brewing before installing a newer Furniture patch.
 
+## Brewing with Biomes O' Plenty and Natura
+
+Brewing detects Biomes O' Plenty and Natura independently. Neither needs
+a separate brewing add-on. The wood settings only control the equipment variants.
+
+With Biomes O' Plenty, try 32 filled honeycombs in a full foudre of water for
+mead. Add 8 lavender to the same batch before sealing it for metheglin.
+Wild rice makes rice wine, river cane and turnips make washes, and berries,
+pears, peaches and persimmons make fruit drinks.
+
+With Natura, use 64 barley in place of wheat for ale. The berries make wines,
+potash apples make cider and saguaro fruit makes cactus fruit wine. With both
+mods installed, 32 filled honeycombs and 32 barley make braggot.
+
+The Pam's HarvestCraft add-on can supply ingredients for the same batches.
+For example, you can brew metheglin with HarvestCraft honey and Biomes O' Plenty
+lavender.
+
+## Hanging an inn sign
+
+Craft a Hanging Inn Sign with three iron ingots, a vanilla sign and two planks.
+Leave the corners of the top row and the centre of the bottom row empty.
+
+```text
+  –     Iron     –
+ Iron   Sign    Iron
+Plank    –     Plank
+```
+
+Place the sign on the side of a solid block. Both faces show the same four
+lines. Sneak-right-click it with an empty hand to edit the lettering again.
+
+As the owner, right-click the sign with an empty hand to appoint the nearest
+available adult villager. They put on an apron and take over the inn. Right-click
+the sign again to dismiss them and restore their previous occupation and offers.
+Breaking the sign also ends the job.
+
+Right-click the innkeeper to trade. This works the same way with Minecraft
+Comes Alive. The villager keeps their name and family, and their usual
+conversation menu returns when you dismiss them.
+
+Check the offer before selling the whole lot. The inn pays in whole emeralds
+and returns the empty bottles and drinkware. Close the window to take back any
+unsold drinks. One emerald buys eight bottles, four wine glasses or four clay mugs.
+
+Both of you must be inside the inn to trade. By default its boundary extends
+16 blocks horizontally and 8 vertically from the sign. Leave a clear route to
+a spare bed nearby. From 10 pm (tick 16000) the keeper looks for a free bed
+within that area, up to 16 blocks across and 8 above or below the sign.
+They stop serving while asleep and wake at dawn. If they cannot reach a bed,
+they stay available for trade.
+
+Each inn has 32 emeralds to spend per Minecraft day by default. Change the
+allowance and the inn boundaries in the Inns settings, or disable innkeepers
+to use the signs purely for decoration.
+
 ## Building from source
 
 Run `gradlew clean verifyReleaseCandidate` with Java 17. The Gradle wrapper
@@ -17,7 +73,7 @@ builds Java 8 bytecode and verifies the published Furniture and Core JARs
 from MMD Maven against the SHA-256 values in `gradle.properties`. Furniture
 `0.5.0.110021` is the compile target so the code still works with the oldest
 supported Furniture release. Core publishes a separate development JAR.
-The file to install is `build/libs/iron-age-brewing-0.1.1.110021.jar`.
+The file to install is `build/libs/iron-age-brewing-0.1.2.110021.jar`.
 
 For joint development, Furniture's Eclipse setup supplies `-PiafDeobfJar`
 and `-PfurnitureCoreDeobfJar`. The release check rejects these overrides.

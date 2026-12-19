@@ -22,6 +22,9 @@ public final class BrewingRecipes {
 	private BrewingRecipes() { }
 
 	public static void register() {
+		GameRegistry.addRecipe(new ShapedOreRecipe(new ItemStack(BlockObjectHolder.hanging_inn_sign),
+			" i ", "isi", "p p", 'i', "ingotIron", 's', Items.SIGN, 'p', "plankWood"));
+
 		RecipeSorter.register("ironagebrewing:pot_still", PotStillRecipe.class,
 			RecipeSorter.Category.SHAPELESS, "after:minecraft:shapeless");
 		WoodVariantHelper.forEachEnabledPlankVariant((suffix, planks) -> {
